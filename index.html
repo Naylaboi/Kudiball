@@ -6,86 +6,191 @@
 <title>KudiBall - Ball Don Enter, Kudi Don Enter</title>
 <meta name="description" content="KudiBall - Bet football, win Naira. Fast cashout to Opay, PalmPay, Bank.">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-  body{background:#0a0a0a;color:#fff;overflow-x:hidden}
+  :root{
+    --bg:#0a0a0a;
+    --surface:#141414;
+    --surface-2:#1c1c1c;
+    --line:#262626;
+    --line-soft:#1f1f1f;
+    --text:#fafafa;
+    --muted:#a3a3a3;
+    --faint:#737373;
+    --green:#22c55e;
+    --gold:#f5b301;
+    --radius:16px;
+    --radius-sm:12px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);overflow-x:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+    background-image:radial-gradient(600px 300px at 50% -80px,rgba(34,197,94,.10),transparent 70%);
+    background-repeat:no-repeat;
+  }
   a{text-decoration:none;color:inherit}
-  .container{max-width:480px;margin:0 auto;padding:0 16px}
+  .container{max-width:480px;margin:0 auto;padding:0 18px 8px}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
 
-  /* ANIMATIONS */
-  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.5)}50%{box-shadow:0 0 0 10px rgba(245,179,1,0)}}
-  @keyframes slideShow{0%{opacity:1}33%{opacity:1}38%{opacity:0}95%{opacity:0}100%{opacity:1}}
-  .fade-up{animation:fadeUp .7s ease both}
-  .float{animation:float 3s ease-in-out infinite}
+  /* LIGHT ANIMATIONS */
+  @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes crossfade{0%{opacity:0}6%{opacity:1}33%{opacity:1}39%{opacity:0}100%{opacity:0}}
+  @keyframes dotActive{0%{background:var(--gold);transform:scale(1.15)}33%{background:var(--gold);transform:scale(1.15)}39%{background:#3a3a3a;transform:scale(1)}100%{background:#3a3a3a;transform:scale(1)}}
+  @keyframes softGlow{0%,100%{box-shadow:0 6px 20px rgba(245,179,1,.14)}50%{box-shadow:0 6px 26px rgba(245,179,1,.28)}}
+  .enter{animation:enter .6s var(--ease) both}
+  .enter.d1{animation-delay:.08s}
+  .enter.d2{animation-delay:.16s}
+  .enter.d3{animation-delay:.24s}
+
+  /* scroll reveal (only when JS is available) */
+  .js .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+  .js .reveal.in{opacity:1;transform:none}
 
   /* HEADER */
-  header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;position:sticky;top:0;background:rgba(10,10,10,.9);backdrop-filter:blur(10px);z-index:50}
-  .logo{font-size:26px;font-weight:900}
-  .logo span:first-child{color:#22c55e}
-  .logo span:last-child{color:#f5b301}
-  .login-btn{background:#22c55e;color:#000;padding:10px 20px;border-radius:999px;font-weight:800;font-size:14px;border:none;cursor:pointer}
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 0;position:sticky;top:0;z-index:50;
+    background:rgba(10,10,10,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line-soft);margin:0 -18px;padding-left:18px;padding-right:18px;
+  }
+  .logo{font-size:24px;font-weight:800;letter-spacing:-.5px}
+  .logo span:first-child{color:var(--green)}
+  .logo span:last-child{color:var(--gold)}
+  .login-btn{
+    background:transparent;color:var(--text);padding:9px 20px;border-radius:999px;
+    font-weight:700;font-size:13px;border:1px solid #333;cursor:pointer;
+    transition:background .2s ease,border-color .2s ease,color .2s ease;
+  }
+  .login-btn:hover{background:var(--green);border-color:var(--green);color:#000}
 
   /* HERO */
-  .hero{text-align:center;margin-top:10px}
-  .badge{background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:999px;font-size:12px;color:#f5b301;display:inline-block}
-  .hero h1{font-size:40px;line-height:1.05;font-weight:900;margin:16px 0 10px}
-  .hero h1 span{color:#f5b301}
-  .hero h1 .green{color:#22c55e}
-  .hero p{color:#a3a3a3;font-size:15px;line-height:1.5}
-  .cta-btn{display:block;background:#f5b301;color:#000;text-align:center;padding:16px;border-radius:999px;font-weight:900;font-size:16px;margin-top:20px;animation:pulseGlow 2s infinite}
-  .cta-btn2{display:block;background:#22c55e;color:#000;text-align:center;padding:14px;border-radius:999px;font-weight:800;font-size:14px;margin-top:10px}
-  .cta-sub{font-size:11px;color:#737373;text-align:center;margin-top:8px}
+  .hero{text-align:center;margin-top:28px}
+  .badge{
+    background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:999px;
+    font-size:12px;font-weight:600;color:var(--gold);display:inline-block;letter-spacing:.2px;
+  }
+  .hero h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin:18px 0 12px}
+  .hero h1 span{color:var(--gold)}
+  .hero > p{color:var(--muted);font-size:15px;line-height:1.6;max-width:380px;margin:0 auto}
+  .cta-btn{
+    display:block;background:var(--gold);color:#000;text-align:center;padding:16px;border-radius:999px;
+    font-weight:800;font-size:15px;margin-top:24px;
+    animation:softGlow 4s ease-in-out infinite;
+    transition:transform .2s var(--ease),filter .2s ease;
+  }
+  .cta-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .cta-btn:active{transform:translateY(0)}
+  .cta-btn2{
+    display:block;background:transparent;color:var(--green);text-align:center;padding:14px;border-radius:999px;
+    font-weight:700;font-size:14px;margin-top:10px;border:1px solid rgba(34,197,94,.45);
+    transition:background .2s ease,color .2s ease;
+  }
+  .cta-btn2:hover{background:var(--green);color:#000}
+  .cta-sub{font-size:11px;color:var(--faint);text-align:center;margin-top:12px}
 
-  /* HERO SLIDER - 3 PICTURES */
-  .slider{position:relative;height:280px;border-radius:20px;overflow:hidden;margin-top:20px;border:1px solid #333}
-  .slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:slideShow 12s infinite}
+  /* HERO SLIDER */
+  .slider{position:relative;height:280px;border-radius:20px;overflow:hidden;margin-top:26px;border:1px solid var(--line);background:var(--surface)}
+  .slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:crossfade 12s infinite}
   .slider img:nth-child(1){animation-delay:0s}
   .slider img:nth-child(2){animation-delay:4s}
   .slider img:nth-child(3){animation-delay:8s}
-  .slider-label{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,.7);padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800;z-index:2}
-  .dots{text-align:center;margin-top:10px;color:#f5b301;font-size:12px;letter-spacing:6px}
+  .slider::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+  .slider-label{
+    position:absolute;bottom:14px;left:14px;background:rgba(10,10,10,.72);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    border:1px solid rgba(255,255,255,.08);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;z-index:2
+  }
+  .dots{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:12px;color:var(--faint);font-size:12px}
+  .dots i{width:6px;height:6px;border-radius:50%;background:#3a3a3a;display:block;animation:dotActive 12s infinite}
+  .dots i:nth-child(2){animation-delay:4s}
+  .dots i:nth-child(3){animation-delay:8s}
+  .dots span{margin-left:6px}
 
-  .stats{display:flex;gap:10px;margin-top:18px}
-  .stat{flex:1;background:#161616;border-radius:16px;padding:12px;text-align:center}
-  .stat b{font-size:18px;display:block}
-  .stat small{color:#a3a3a3;font-size:11px}
+  /* STATS */
+  .stats{display:flex;gap:10px;margin-top:22px}
+  .stat{flex:1;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px 8px;text-align:center}
+  .stat b{font-size:19px;display:block;font-weight:800;color:var(--gold);letter-spacing:-.3px}
+  .stat small{color:var(--muted);font-size:11px}
+
+  /* SECTIONS */
+  .section{margin-top:44px}
+  .section h2{font-size:21px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
+  .section > p{color:var(--muted);font-size:13px;margin-bottom:16px}
 
   /* FEATURES */
-  .section{margin-top:30px}
-  .section h2{font-size:20px;margin-bottom:4px}
-  .section > p{color:#a3a3a3;font-size:13px;margin-bottom:14px}
-  .feature{background:#161616;border-radius:18px;padding:16px;display:flex;gap:14px;margin-bottom:12px;align-items:flex-start}
-  .feature-icon{font-size:28px;background:#262626;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-  .feature b{display:block;font-size:15px;margin-bottom:4px}
-  .feature small{color:#a3a3a3;font-size:12px;line-height:1.5;display:block}
+  .feature{
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:16px;display:flex;gap:14px;margin-bottom:10px;align-items:flex-start;
+    transition:border-color .25s ease,background .25s ease;
+  }
+  .feature:hover{border-color:rgba(34,197,94,.4);background:var(--surface-2)}
+  .feature-icon{
+    font-size:24px;background:var(--surface-2);border:1px solid var(--line);
+    width:48px;height:48px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0
+  }
+  .feature b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
+  .feature small{color:var(--muted);font-size:12.5px;line-height:1.55;display:block}
 
-  /* GALLERY - 3 PICTURES GRID */
+  /* GALLERY */
   .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .gallery img{width:100%;height:150px;object-fit:cover;border-radius:16px;border:1px solid #333}
+  .gallery img{
+    width:100%;height:150px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--line);
+    transition:transform .4s var(--ease),border-color .25s ease;
+  }
+  .gallery img:hover{transform:scale(1.015);border-color:#3a3a3a}
   .gallery img:first-child{grid-column:span 2;height:200px}
-  .gallery-caption{text-align:center;font-size:12px;color:#a3a3a3;margin-top:8px}
+  .gallery-caption{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
 
   /* HOW IT WORKS */
-  .step{background:#161616;border-radius:16px;padding:14px;display:flex;gap:12px;margin-bottom:10px;align-items:center}
-  .step-num{background:#f5b301;color:#000;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-  .step b{display:block;font-size:14px}
-  .step small{color:#a3a3a3;font-size:12px}
+  .step{
+    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:14px 16px;display:flex;gap:14px;margin-bottom:10px;align-items:center
+  }
+  .step-num{
+    background:var(--gold);color:#000;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0
+  }
+  .step b{display:block;font-size:14px;font-weight:700}
+  .step small{color:var(--muted);font-size:12px}
 
   /* WINNERS */
-  .winner{background:linear-gradient(135deg,#14532d,#0a0a0a);border:1px solid #22c55e;border-radius:18px;padding:16px;margin-bottom:10px}
-  .winner b{color:#f5b301}
-  .winner small{color:#d1d5db;font-size:12px}
+  .winner{
+    background:linear-gradient(135deg,rgba(20,83,45,.75),var(--surface) 75%);
+    border:1px solid rgba(34,197,94,.35);border-left:3px solid var(--green);
+    border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;line-height:1.6
+  }
+  .winner b{color:var(--gold);font-weight:700}
+  .winner small{color:#d1d5db;font-size:12.5px}
 
   /* FAQ */
-  details{background:#161616;border-radius:14px;padding:14px;margin-bottom:10px}
-  summary{font-weight:700;font-size:14px;cursor:pointer}
-  details p{color:#a3a3a3;font-size:13px;margin-top:8px;line-height:1.5}
+  details{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:0;margin-bottom:10px;transition:border-color .25s ease}
+  details[open]{border-color:#333}
+  summary{
+    font-weight:600;font-size:14px;cursor:pointer;list-style:none;padding:15px 16px;
+    display:flex;justify-content:space-between;align-items:center;gap:12px
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400;line-height:1;transition:transform .25s var(--ease)}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{color:var(--muted);font-size:13px;padding:0 16px 16px;line-height:1.6;animation:enter .3s var(--ease) both}
 
-  footer{text-align:center;color:#525252;font-size:11px;line-height:1.6;margin-top:30px;padding:20px}
+  footer{
+    text-align:center;color:#6b6b6b;font-size:11px;line-height:1.8;
+    margin-top:44px;padding:24px 8px 28px;border-top:1px solid var(--line-soft)
+  }
+
+  /* RESPECT REDUCED MOTION */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .slider img:first-child{opacity:1}
+    .js .reveal{opacity:1;transform:none}
+  }
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js')</script>
 <div class="container">
 
   <header>
@@ -94,32 +199,34 @@
   </header>
 
   <!-- HERO -->
-  <div class="hero fade-up">
-    <div class="badge">⚽ NIGERIA'S NEW BETTING PLATFORM</div>
-    <h1>Ball Don Enter,<br><span>Kudi Don Enter</span></h1>
-    <p>Bet football, win Naira. Fast cashout to Opay, PalmPay & Bank. No wahala, no delay.</p>
-    <a href="signup.html" class="cta-btn">CREATE ACCOUNT — FREE →</a>
-    <a href="login.html" class="cta-btn2">LOGIN TO BET</a>
-    <p class="cta-sub">18+ Only. Play Responsibly. | kudiball.net.ng</p>
+  <div class="hero">
+    <div class="badge enter">⚽ NIGERIA'S NEW BETTING PLATFORM</div>
+    <h1 class="enter d1">Ball Don Enter,<br><span>Kudi Don Enter</span></h1>
+    <div class="enter d2">
+      <p style="color:var(--muted);font-size:15px;line-height:1.6;max-width:380px;margin:0 auto">Bet football, win Naira. Fast cashout to Opay, PalmPay &amp; Bank. No wahala, no delay.</p>
+      <a href="signup.html" class="cta-btn">CREATE ACCOUNT — FREE →</a>
+      <a href="login.html" class="cta-btn2">LOGIN TO BET</a>
+      <p class="cta-sub">18+ Only. Play Responsibly. | kudiball.net.ng</p>
+    </div>
   </div>
 
   <!-- HERO SLIDER - YOUR 3 PICTURES, AUTO CHANGING -->
-  <div class="slider float">
+  <div class="slider enter d3">
     <img src="images/promo-bet.jpg" alt="KudiBall Bet">
     <img src="images/ambassador.jpg" alt="KudiBall Ambassador">
     <img src="images/win.jpg" alt="KudiBall WIN">
     <div class="slider-label">🔥 KudiBall — Real People, Real Wins</div>
   </div>
-  <div class="dots">● ● ● &nbsp; Swipe to see wins</div>
+  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><span>See the wins</span></div>
 
-  <div class="stats fade-up">
+  <div class="stats reveal">
     <div class="stat"><b>₦50k+</b><small>Paid Today</small></div>
     <div class="stat"><b>2 Mins</b><small>Fast Cashout</small></div>
     <div class="stat"><b>24/7</b><small>Fast Support</small></div>
   </div>
 
   <!-- FEATURES - WHAT KUDIBALL CAN DO -->
-  <div class="section fade-up">
+  <div class="section reveal">
     <h2>What KudiBall Can Do For You</h2>
     <p>No be only betting. Na full money + football experience.</p>
 
@@ -145,12 +252,12 @@
     </div>
     <div class="feature">
       <div class="feature-icon">🛡️</div>
-      <div><b>Safe & Secure</b><small>Your money dey safe. No scam. Only official kudiball.net.ng account. We no go ever ask for your OTP.</small></div>
+      <div><b>Safe &amp; Secure</b><small>Your money dey safe. No scam. Only official kudiball.net.ng account. We no go ever ask for your OTP.</small></div>
     </div>
   </div>
 
   <!-- GALLERY -->
-  <div class="section fade-up">
+  <div class="section reveal">
     <h2>See How People Dey Win</h2>
     <p>Real vibes, real KudiBall.</p>
     <div class="gallery">
@@ -163,17 +270,17 @@
   </div>
 
   <!-- HOW IT WORKS -->
-  <div class="section">
+  <div class="section reveal">
     <h2>How It Works</h2>
     <p>4 steps, you don start.</p>
     <div class="step"><div class="step-num">1</div><div><b>Create Free Account</b><small>1 minute, with your phone number</small></div></div>
     <div class="step"><div class="step-num">2</div><div><b>Deposit with Opay / Bank</b><small>Min ₦200. E enter sharp sharp</small></div></div>
-    <div class="step"><div class="step-num">3</div><div><b>Login & Place Bet Inside Dashboard</b><small>Pick match, pick odds, confirm — inside your account</small></div></div>
+    <div class="step"><div class="step-num">3</div><div><b>Login &amp; Place Bet Inside Dashboard</b><small>Pick match, pick odds, confirm — inside your account</small></div></div>
     <div class="step"><div class="step-num">4</div><div><b>Cashout in 2 Mins</b><small>Win enter wallet, withdraw to Opay</small></div></div>
   </div>
 
   <!-- WINNERS -->
-  <div class="section">
+  <div class="section reveal">
     <h2>Recent Winners 🏆</h2>
     <div class="winner"><b>Chinedu from Lagos</b><br><small>Won ₦48,500 — Arsenal vs Chelsea • 2.10 odds</small></div>
     <div class="winner"><b>Aisha from Kano</b><br><small>Won ₦22,000 — Man City vs Liverpool • 1.85 odds</small></div>
@@ -181,7 +288,7 @@
   </div>
 
   <!-- FAQ -->
-  <div class="section">
+  <div class="section reveal">
     <h2>Questions People Dey Ask</h2>
     <details><summary>How much be minimum deposit?</summary><p>Minimum deposit na ₦200. Minimum stake na ₦100. You fit start small.</p></details>
     <details><summary>How fast be cashout?</summary><p>Cashout dey enter your Opay / Bank in 2 minutes to 1 hour, depending on bank.</p></details>
@@ -195,5 +302,19 @@
     Lagos, Nigeria • support@kudiball.net.ng
   </footer>
 </div>
+
+<script>
+  // Gentle one-time reveal as sections scroll into view
+  (function(){
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}
+      });
+    },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
 </body>
 </html>
