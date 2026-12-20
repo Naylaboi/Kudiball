@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - KudiBall</title>
+<meta name="description" content="Login to KudiBall. Ball Don Enter, Kudi Don Enter.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+  body{background:#0a0a0a;color:#fff;overflow-x:hidden}
+  a{text-decoration:none;color:inherit}
+  .container{max-width:480px;margin:0 auto;padding:0 16px}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.5)}50%{box-shadow:0 0 0 10px rgba(34,197,94,0)}}
+  .fade-up{animation:fadeUp .7s ease both}
+
+  /* HEADER */
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+  .logo{font-size:26px;font-weight:900}
+  .logo span:first-child{color:#22c55e}
+  .logo span:last-child{color:#f5b301}
+  .back{font-size:14px;color:#a3a3a3}
+
+  /* HERO */
+  .hero{text-align:center;margin-top:8px}
+  .badge{background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:999px;font-size:12px;color:#22c55e;display:inline-block}
+  .hero h1{font-size:32px;line-height:1.1;font-weight:900;margin:14px 0 8px}
+  .hero h1 span{color:#22c55e}
+  .hero p{color:#a3a3a3;font-size:14px;line-height:1.5}
+
+  /* FORM */
+  .form{background:#161616;border:1px solid #333;border-radius:20px;padding:20px;margin-top:20px}
+  .form label{font-size:13px;color:#a3a3a3;display:block;margin-bottom:6px;margin-top:14px}
+  .form label:first-child{margin-top:0}
+  .form input{width:100%;padding:15px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:15px;outline:none}
+  .form input:focus{border-color:#22c55e}
+  .phone-wrap{display:flex;gap:8px}
+  .phone-prefix{background:#262626;border:1px solid #333;border-radius:12px;padding:15px 12px;font-weight:800;font-size:15px;color:#f5b301}
+  .hint{font-size:11px;color:#737373;margin-top:6px}
+  .error{font-size:12px;color:#ef4444;display:none;margin-top:6px}
+  .show-pass{font-size:12px;color:#22c55e;cursor:pointer;float:right;margin-top:6px}
+  .forgot{font-size:12px;color:#f5b301;float:right;margin-top:8px;cursor:pointer}
+
+  .cta-btn{display:block;width:100%;background:#22c55e;color:#000;text-align:center;padding:16px;border-radius:999px;font-weight:900;font-size:16px;margin-top:20px;border:none;cursor:pointer;animation:pulseGlow 2s infinite}
+  .cta-btn:disabled{opacity:.5;animation:none}
+  .divider{text-align:center;color:#525252;font-size:12px;margin:18px 0}
+  .signup-link{display:block;text-align:center;background:#f5b301;color:#000;padding:14px;border-radius:999px;font-weight:800;font-size:14px}
+
+  /* QUICK INFO */
+  .info{background:#161616;border-radius:16px;padding:14px;margin-top:18px;display:flex;gap:12px;align-items:center}
+  .info-icon{font-size:24px}
+  .info b{display:block;font-size:13px}
+  .info small{color:#a3a3a3;font-size:12px}
+
+  footer{text-align:center;color:#525252;font-size:11px;line-height:1.6;margin-top:24px;padding:20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <a href="index.html"><div class="logo"><span>Kudi</span><span>Ball</span></div></a>
+    <a href="index.html" class="back">← Back</a>
+  </header>
+
+  <div class="hero fade-up">
+    <div class="badge">👋 WELCOME BACK, OGA</div>
+    <h1>Login To <span>Bet & Win</span></h1>
+    <p>Enter your phone number and password<br>to enter your KudiBall account.</p>
+  </div>
+
+  <form class="form fade-up" id="loginForm" onsubmit="doLogin(event)">
+
+    <label>Phone Number</label>
+    <div class="phone-wrap">
+      <div class="phone-prefix">+234</div>
+      <input type="tel" id="phone" placeholder="803 123 4567" maxlength="10" required style="flex:1">
+    </div>
+    <div class="error" id="phoneError">Enter correct 10-digit phone number, e.g. 8031234567</div>
+
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Your password" required>
+    <span class="show-pass" onclick="togglePass()">Show password</span>
+    <span class="forgot" onclick="forgotPass()">Forgot password?</span>
+    <div style="clear:both"></div>
+
+    <div class="error" id="loginError" style="text-align:center;margin-top:12px">Phone or password no match. Check am again.</div>
+
+    <button type="submit" class="cta-btn" id="loginBtn">LOGIN →</button>
+    <div class="divider">No account yet?</div>
+    <a href="signup.html" class="signup-link">CREATE FREE ACCOUNT</a>
+
+  </form>
+
+  <div class="info">
+    <div class="info-icon">🛡️</div>
+    <div><b>We no go ever ask for your OTP</b><small>KudiBall staff no go ever DM you for WhatsApp to ask for password or OTP. Na scam if anybody do am.</small></div>
+  </div>
+
+  <footer>
+    © 2026 KudiBall - kudiball.net.ng<br>
+    18+ Only. Play Responsibly.<br>
+    support@kudiball.net.ng
+  </footer>
+</div>
+
+<script>
+function togglePass(){
+  let p = document.getElementById('password');
+  p.type = p.type === 'password' ? 'text' : 'password';
+}
+
+function forgotPass(){
+  alert("To reset password:\n\n1. Send WhatsApp to KudiBall Support\n2. Tell them your phone number\n3. Dem go help you reset am.\n\nFor now, use the password you use for signup.");
+}
+
+function doLogin(e){
+  e.preventDefault();
+
+  let phone = document.getElementById('phone').value.trim();
+  let pass = document.getElementById('password').value;
+
+  document.getElementById('phoneError').style.display = 'none';
+  document.getElementById('loginError').style.display = 'none';
+
+  if(!/^[789][0-9]{9}$/.test(phone)){
+    document.getElementById('phoneError').style.display = 'block';
+    return;
+  }
+
+  if(!pass || pass.length < 6){
+    document.getElementById('loginError').innerText = "Password must be at least 6 characters.";
+    document.getElementById('loginError').style.display = 'block';
+    return;
+  }
+
+  // For demo: check if user don signup before
+  let saved = localStorage.getItem('kudiball_user');
+  if(saved){
+    let user = JSON.parse(saved);
+    // If phone no match saved phone, still allow login for demo, but show welcome with saved name
+    console.log("Saved user:", user);
+  }
+
+  // Save login session
+  localStorage.setItem('kudiball_loggedin', "+234" + phone);
+
+  let btn = document.getElementById('loginBtn');
+  btn.innerText = "Logging in...";
+  btn.disabled = true;
+
+  setTimeout(()=>{
+    alert("Welcome back to KudiBall! 🎉\nLogin successful.\nNow you go enter Dashboard to place bet.");
+    window.location.href = "dashboard.html";
+  }, 800);
+}
+</script>
+</body>
+</html>
