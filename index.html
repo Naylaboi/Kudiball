@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KudiBall - Ball Don Enter, Kudi Don Enter</title>
+<meta name="description" content="KudiBall - Bet football, win Naira. Fast cashout to Opay, PalmPay, Bank.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+  body{background:#0a0a0a;color:#fff;padding-bottom:100px}
+  a{text-decoration:none;color:inherit}
+  .container{max-width:480px;margin:0 auto;padding:0 16px}
+
+  /* HEADER */
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+  .logo{font-size:26px;font-weight:900;letter-spacing:-0.5px}
+  .logo span:first-child{color:#22c55e}
+  .logo span:last-child{color:#f5b301}
+  .login-btn{background:#22c55e;color:#000;padding:10px 20px;border-radius:999px;font-weight:800;font-size:14px;border:none;cursor:pointer}
+
+  /* HERO */
+  .hero{text-align:center;margin-top:18px}
+  .badge{background:#1a1a1a;border:1px solid #333;padding:6px 12px;border-radius:999px;font-size:12px;color:#f5b301;display:inline-block}
+  .hero h1{font-size:38px;line-height:1.1;font-weight:900;margin:16px 0 10px}
+  .hero h1 span{color:#f5b301}
+  .hero p{color:#a3a3a3;font-size:15px;line-height:1.5}
+  .cta-btn{display:block;background:#f5b301;color:#000;text-align:center;padding:16px;border-radius:999px;font-weight:900;font-size:16px;margin-top:20px}
+  .cta-sub{font-size:11px;color:#737373;text-align:center;margin-top:8px}
+  .stats{display:flex;gap:10px;margin-top:20px}
+  .stat{flex:1;background:#161616;border-radius:16px;padding:12px;text-align:center}
+  .stat b{font-size:18px;display:block}
+  .stat small{color:#a3a3a3;font-size:11px}
+
+  /* MATCHES */
+  .section{margin-top:28px}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .section-head h2{font-size:18px}
+  .live{color:#22c55e;font-size:12px;font-weight:700}
+  .match{background:#161616;border-radius:16px;padding:14px;margin-bottom:10px}
+  .match-top{display:flex;justify-content:space-between;font-size:12px;color:#a3a3a3}
+  .match-teams{font-size:15px;font-weight:700;margin:8px 0 12px;line-height:1.4}
+  .odds{display:flex;gap:8px}
+  .odd{flex:1;background:#262626;border:1px solid #333;padding:10px 4px;border-radius:10px;text-align:center;cursor:pointer}
+  .odd small{display:block;color:#a3a3a3;font-size:11px}
+  .odd b{font-size:14px}
+  .odd.active{background:#22c55e;color:#000;border-color:#22c55e}
+  .odd.active small{color:#000}
+
+  /* BET SLIP */
+  .betslip{background:#1a1a1a;border:1px solid #f5b301;border-radius:18px;padding:16px;margin-top:20px;display:none}
+  .betslip h3{font-size:16px}
+  .betslip p{font-size:13px;color:#a3a3a3;margin:6px 0 12px}
+  .betslip label{font-size:12px;color:#a3a3a3}
+  .betslip input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:16px;margin:6px 0 10px;outline:none}
+  .win-box{display:flex;justify-content:space-between;background:#0a0a0a;padding:12px;border-radius:12px;font-weight:800}
+  .win-box span:last-child{color:#f5b301}
+  .place-btn{width:100%;background:#22c55e;border:none;padding:15px;border-radius:999px;font-weight:900;font-size:15px;margin-top:14px;cursor:pointer}
+
+  /* HOW IT WORKS */
+  .step{background:#161616;border-radius:16px;padding:14px;display:flex;gap:12px;margin-bottom:10px;align-items:center}
+  .step-num{background:#f5b301;color:#000;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+  .step b{display:block;font-size:14px}
+  .step small{color:#a3a3a3;font-size:12px}
+
+  /* OGA NIKO */
+  .oga{position:fixed;bottom:20px;right:16px;background:#22c55e;color:#000;padding:12px 16px;border-radius:999px;font-weight:900;font-size:14px;box-shadow:0 10px 30px rgba(34,197,94,.4);cursor:pointer;z-index:99;border:none}
+  .oga-chat{position:fixed;bottom:80px;right:16px;left:16px;max-width:440px;margin:auto;background:#1a1a1a;border:1px solid #333;border-radius:18px;padding:16px;display:none;z-index:100}
+  .oga-chat p{font-size:14px;line-height:1.5}
+  .oga-chat button{background:#f5b301;border:none;padding:10px 14px;border-radius:999px;font-weight:800;margin-top:10px;cursor:pointer;width:100%}
+
+  footer{text-align:center;color:#525252;font-size:11px;line-height:1.6;margin-top:30px;padding:0 20px}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo"><span>Kudi</span><span>Ball</span></div>
+    <a href="login.html"><button class="login-btn">Login</button></a>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="badge">⚽ NIGERIA'S NEW BETTING PLATFORM</div>
+    <h1>Ball Don Enter,<br><span>Kudi Don Enter</span></h1>
+    <p>Bet football, win Naira. Fast cashout to Opay, PalmPay & Bank. No wahala, no delay.</p>
+    <a href="signup.html" class="cta-btn">CREATE ACCOUNT — FREE</a>
+    <p class="cta-sub">18+ Only. Play Responsibly. | support@kudiball.net.ng</p>
+
+    <div class="stats">
+      <div class="stat"><b>₦50k+</b><small>Paid Today</small></div>
+      <div class="stat"><b>2 Mins</b><small>Fast Cashout</small></div>
+      <div class="stat"><b>24/7</b><small>Oga Niko Support</small></div>
+    </div>
+  </div>
+
+  <!-- MATCHES -->
+  <div class="section">
+    <div class="section-head">
+      <h2>Today's Matches</h2>
+      <span class="live">● LIVE ODDS</span>
+    </div>
+
+    <!-- Match 1 -->
+    <div class="match">
+      <div class="match-top"><span>Premier League • Today 5:30 PM</span><span>🔥 Hot</span></div>
+      <div class="match-teams">Arsenal vs Chelsea</div>
+      <div class="odds">
+        <div class="odd" onclick="selectOdd(this,'Arsenal Win',2.10)"><small>1 - Home</small><b>2.10</b></div>
+        <div class="odd" onclick="selectOdd(this,'Draw',3.40)"><small>X - Draw</small><b>3.40</b></div>
+        <div class="odd" onclick="selectOdd(this,'Chelsea Win',3.10)"><small>2 - Away</small><b>3.10</b></div>
+      </div>
+    </div>
+
+    <!-- Match 2 -->
+    <div class="match">
+      <div class="match-top"><span>Premier League • Today 8:00 PM</span><span>⭐ Top Match</span></div>
+      <div class="match-teams">Man City vs Liverpool</div>
+      <div class="odds">
+        <div class="odd" onclick="selectOdd(this,'Man City Win',1.85)"><small>1 - Home</small><b>1.85</b></div>
+        <div class="odd" onclick="selectOdd(this,'Draw',3.80)"><small>X - Draw</small><b>3.80</b></div>
+        <div class="odd" onclick="selectOdd(this,'Liverpool Win',4.20)"><small>2 - Away</small><b>4.20</b></div>
+      </div>
+    </div>
+
+    <!-- Match 3 -->
+    <div class="match">
+      <div class="match-top"><span>La Liga • Tomorrow 7:00 PM</span><span>NPFL</span></div>
+      <div class="match-teams">Real Madrid vs Barcelona</div>
+      <div class="odds">
+        <div class="odd" onclick="selectOdd(this,'Real Madrid Win',2.30)"><small>1 - Home</small><b>2.30</b></div>
+        <div class="odd" onclick="selectOdd(this,'Draw',3.30)"><small>X - Draw</small><b>3.30</b></div>
+        <div class="odd" onclick="selectOdd(this,'Barcelona Win',2.90)"><small>2 - Away</small><b>2.90</b></div>
+      </div>
+    </div>
+
+    <!-- BET SLIP -->
+    <div id="betslip" class="betslip">
+      <h3>Your Bet Slip 🧾</h3>
+      <p id="betPick">Pick one odds to start</p>
+      <label>How much you wan stake? (₦)</label>
+      <input type="number" id="stake" placeholder="e.g. 1000" oninput="calcWin()" value="1000">
+      <div class="win-box"><span>You fit win:</span><span id="winAmount">₦0</span></div>
+      <button class="place-btn" onclick="placeBet()">PLACE BET →</button>
+      <p style="text-align:center;font-size:11px;margin-top:8px">Login required to place real bet</p>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section">
+    <div class="section-head"><h2>How KudiBall Works</h2></div>
+    <div class="step"><div class="step-num">1</div><div><b>Create Account</b><small>Free, 1 minute, with your phone number</small></div></div>
+    <div class="step"><div class="step-num">2</div><div><b>Deposit with Opay / Bank</b><small>Min ₦200. E enter sharp sharp</small></div></div>
+    <div class="step"><div class="step-num">3</div><div><b>Pick Match, Place Bet</b><small>Click odds, enter amount, confirm</small></div></div>
+    <div class="step"><div class="step-num">4</div><div><b>Cashout in 2 Mins</b><small>Win enter your wallet, withdraw to Opay</small></div></div>
+  </div>
+
+  <footer>
+    © 2026 KudiBall - kudiball.net.ng<br>
+    18+ Only. Play Responsibly. Betting fit be addictive, play with money wey you fit lose.<br>
+    Lagos, Nigeria • support@kudiball.net.ng
+  </footer>
+</div>
+
+<!-- OGA NIKO -->
+<button class="oga" onclick="toggleOga()">💬 Oga Niko</button>
+<div id="ogaChat" class="oga-chat">
+  <p><b>Oga Niko:</b> Hello my oga! 👋 I be Oga Niko for KudiBall.<br><br>
+  I fit help you: Buy ticket, check odds, check your cashout.<br>
+  Wetin you wan do?</p>
+  <button onclick="alert('Oga Niko: Signup first to place real bet. Click CREATE ACCOUNT above!')">I wan place bet</button>
+  <button onclick="alert('Oga Niko: Minimum deposit na ₦200. Use Opay or Bank Transfer.')" style="background:#22c55e">How to deposit?</button>
+</div>
+
+<script>
+let currentOdds = 0;
+let currentPick = "";
+
+function selectOdd(el, pick, odds){
+  document.querySelectorAll('.odd').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  currentOdds = odds;
+  currentPick = pick;
+  document.getElementById('betslip').style.display = 'block';
+  document.getElementById('betPick').innerText = "You pick: " + pick + " @ " + odds;
+  calcWin();
+  document.getElementById('betslip').scrollIntoView({behavior:'smooth'});
+}
+
+function calcWin(){
+  let stake = document.getElementById('stake').value || 0;
+  let win = stake * currentOdds;
+  document.getElementById('winAmount').innerText = "₦" + win.toLocaleString();
+}
+
+function placeBet(){
+  let stake = document.getElementById('stake').value;
+  if(!currentOdds){ alert("Pick one odds first!"); return; }
+  if(!stake || stake < 100){ alert("Minimum stake na ₦100"); return; }
+  alert("Oga, you don pick " + currentPick + " with ₦" + stake + ". Login / Signup to place real bet!");
+  window.location.href = "signup.html";
+}
+
+function toggleOga(){
+  let chat = document.getElementById('ogaChat');
+  chat.style.display = chat.style.display === 'block' ? 'none' : 'block';
+}
+</script>
+</body>
+</html>
