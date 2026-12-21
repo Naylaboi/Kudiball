@@ -16,6 +16,25 @@ const pool = new Pool({
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kudiball-secret-change-this';
 
+// --- ODDSAPI CONFIG ---
+const ODDS_API_KEY = process.env.ODDS_API_KEY || 'bd44d00b0ac71755a270bc41ae146d98';
+const ODDS_SPORTS = [
+  'soccer_epl',
+  'soccer_spain_la_liga',
+  'soccer_italy_serie_a',
+  'soccer_germany_bundesliga',
+  'soccer_france_ligue_one',
+  'soccer_uefa_champs_league'
+];
+const LEAGUE_NAMES = {
+  'soccer_epl': 'EPL',
+  'soccer_spain_la_liga': 'LaLiga',
+  'soccer_italy_serie_a': 'Serie A',
+  'soccer_germany_bundesliga': 'Bundesliga',
+  'soccer_france_ligue_one': 'Ligue 1',
+  'soccer_uefa_champs_league': 'UCL'
+};
+
 // --- CREATE TABLES ON START ---
 async function initDB(){
   await pool.query(`
@@ -63,7 +82,12 @@ async function initDB(){
       active BOOLEAN DEFAULT true
     );
   `);
-  // Seed matches if empty
+  // New columns for real OddsAPI matches - safe, no delete your data
+  await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS external_id VARCHAR(100)`);
+  await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS commence_time TIMESTAMP`);
+  await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW()`);
+
+  // Seed matches if empty - only as fallback if OddsAPI never runs
   const c = await pool.query(`SELECT COUNT(*) FROM matches`);
   if(parseInt(c.rows[0].count)===0){
     await pool.query(`INSERT INTO matches (league,home,away,time,is_live,odd1,oddx,odd2) VALUES
@@ -75,6 +99,69 @@ async function initDB(){
   console.log('DB ready');
 }
 initDB();
+
+// --- FETCH REAL ODDS FROM ODDSAPI ---
+async function fetchRealOdds(){
+  if(!ODDS_API_KEY){ console.log('No ODDS_API_KEY'); return {ok:false, error:'No key'}; }
+  let total = 0;
+  try{
+    for(let sport of ODDS_SPORTS){
+      let url = `https://api.the-odds-api.com/v4/sports/${sport}/odds/?apiKey=${ODDS_API_KEY}&regions=uk,eu&markets=h2h&oddsFormat=decimal&dateFormat=iso`;
+      let res = await fetch(url);
+      if(!res.ok){ console.log('OddsAPI error for', sport, res.status); continue; }
+      let games = await res.json();
+      console.log(sport, 'got', games.length, 'games, remaining:', res.headers.get('x-requests-remaining'), 'used:', res.headers.get('x-requests-used'));
+
+      for(let g of games){
+        let book = g.bookmakers && g.bookmakers[0];
+        if(!book) continue;
+        let market = book.markets.find(m=>m.key==='h2h');
+        if(!market) continue;
+        let o1 = market.outcomes.find(o=>o.name===g.home_team)?.price;
+        let o2 = market.outcomes.find(o=>o.name===g.away_team)?.price;
+        let ox = market.outcomes.find(o=>o.name==='Draw')?.price;
+        if(!o1||!o2||!ox) continue;
+
+        let league = LEAGUE_NAMES[sport] || sport;
+        let kickoff = new Date(g.commence_time);
+        let now = new Date();
+        let isLive = kickoff <= now && kickoff > new Date(now.getTime() - 2*60*60*1000);
+        let timeText = isLive ? 'LIVE' : kickoff.toLocaleString('en-NG',{weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+
+        // Check by external_id first, then by home+away
+        let existing = await pool.query(`SELECT id FROM matches WHERE external_id=$1`,[g.id]);
+        if(!existing.rows.length){
+          existing = await pool.query(`SELECT id FROM matches WHERE home=$1 AND away=$2 AND external_id IS NULL`,[g.home_team, g.away_team]);
+        }
+
+        if(existing.rows.length){
+          await pool.query(`UPDATE matches SET league=$1, odd1=$2, oddx=$3, odd2=$4, time=$5, is_live=$6, commence_time=$7, external_id=$8, active=true, updated_at=NOW() WHERE id=$9`,
+            [league, o1, ox, o2, timeText, isLive, kickoff, g.id, existing.rows[0].id]);
+        } else {
+          await pool.query(`INSERT INTO matches (league,home,away,time,is_live,odd1,oddx,odd2,active,external_id,commence_time) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$10)`,
+            [league, g.home_team, g.away_team, timeText, isLive, o1, ox, o2, g.id, kickoff]);
+        }
+        total++;
+      }
+    }
+    // Hide old fake seed matches that never got a real external_id, once we have real matches
+    if(total > 0){
+      await pool.query(`UPDATE matches SET active=false WHERE external_id IS NULL AND league != 'NPFL'`);
+    }
+    console.log('Real odds updated, total:', total);
+    return {ok:true, total};
+  }catch(e){ console.log('fetchRealOdds error', e.message); return {ok:false, error:e.message}; }
+}
+
+// Run once after DB ready, then every 2 hours to save free requests (12/day = ~360/month)
+setTimeout(fetchRealOdds, 5000);
+setInterval(fetchRealOdds, 2*60*60*1000);
+
+// Manual refresh - for you to test: open https://kudiball.onrender.com/api/admin/refresh-odds
+app.get('/api/admin/refresh-odds', async (req,res)=>{
+  let r = await fetchRealOdds();
+  res.json(r);
+});
 
 // --- AUTH MIDDLEWARE ---
 function auth(req,res,next){
@@ -117,7 +204,7 @@ app.get('/api/me', auth, async (req,res)=>{
 
 // --- MATCHES ---
 app.get('/api/matches', async (req,res)=>{
-  const m = await pool.query(`SELECT * FROM matches WHERE active=true ORDER BY id`);
+  const m = await pool.query(`SELECT * FROM matches WHERE active=true ORDER BY commence_time NULLS LAST, id`);
   res.json(m.rows);
 });
 
