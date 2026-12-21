@@ -9,8 +9,6 @@
   body{background:#0a0a0a;color:#fff;overflow-x:hidden}
   a{text-decoration:none;color:inherit}
   .container{max-width:480px;margin:0 auto;padding:0 16px}
-
-  /* === KUDIBALL ANIMATIONS === */
   @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
   @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.45)}50%{box-shadow:0 0 0 12px rgba(245,179,1,0)}}
@@ -19,23 +17,17 @@
   .fade-up{animation:fadeUp .6s ease both}
   .float{animation:floatY 3s ease-in-out infinite}
   .shine{background:linear-gradient(90deg,#f5b301,#fff,#f5b301);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.5s linear infinite}
-
-  /* HEADER */
   header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#14532d,#0a0a0a 60%,#3a2c00);padding:14px 0;border-bottom:2px solid #f5b301}
   .header-in{display:flex;justify-content:space-between;align-items:center}
   .logo{font-size:24px;font-weight:900}
   .logo span:first-child{color:#22c55e}
   .logo span:last-child{color:#f5b301}
   .back{font-size:13px;color:#a3a3a3}
-
-  /* HERO CARD */
   .hero-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:20px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both;text-align:center}
   .hero-card::after{content:"⚽";position:absolute;right:8px;bottom:-20px;font-size:80px;opacity:.15;transform:rotate(-15deg)}
   .badge{background:#000;color:#f5b301;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block}
   .hero-card h1{font-size:30px;line-height:1.1;font-weight:900;margin:12px 0 6px}
   .hero-card p{font-size:13px;font-weight:600}
-
-  /* FORM */
   .form{background:#161616;border:1px solid #333;border-radius:22px;padding:20px;margin-top:16px;animation:fadeUp .6s ease both}
   .form label{font-size:13px;color:#a3a3a3;display:block;margin-bottom:6px;margin-top:14px}
   .form label:first-child{margin-top:0}
@@ -54,9 +46,8 @@
   .cta-btn:disabled{opacity:.5;animation:none}
   .divider{text-align:center;color:#737373;font-size:12px;margin:18px 0}
   .login-link{display:block;text-align:center;background:#fff;color:#000;padding:14px;border-radius:999px;font-weight:900;font-size:14px}
-
   .trust{display:flex;gap:10px;margin-top:16px}
-  .trust div{flex:1;background:#161616;border:1px solid #333;border-radius:16px;padding:12px;text-align:center;animation:fadeUp .6s ease both}
+  .trust div{flex:1;background:#161616;border:1px solid #333;border-radius:16px;padding:12px;text-align:center}
   .trust b{display:block;font-size:14px;color:#f5b301}
   .trust small{color:#a3a3a3;font-size:11px}
   footer{text-align:center;color:#737373;font-size:11px;line-height:1.6;margin-top:22px;padding:20px}
@@ -64,62 +55,45 @@
 </head>
 <body>
 <div class="container">
-
   <header><div class="header-in">
     <a href="index.html"><div class="logo"><span>Kudi</span><span>Ball</span></div></a>
     <a href="index.html" class="back">← Back</a>
   </div></header>
-
   <div class="hero-card float">
     <div class="badge">⚽ JOIN 1,000+ NIGERIANS</div>
     <h1>Create Account<br><span class="shine">Free in 1 Minute</span></h1>
     <p>Ball Don Enter, Kudi Don Enter.<br>No wahala, no delay.</p>
   </div>
-
   <form class="form" id="signupForm" onsubmit="doSignup(event)">
     <label>Full Name</label>
     <input type="text" id="fullName" placeholder="e.g. Chinedu Okafor" required>
-    <div class="error" id="nameError">Enter your full name</div>
-
     <label>Phone Number</label>
-    <div class="phone-wrap">
-      <div class="phone-prefix">+234</div>
-      <input type="tel" id="phone" placeholder="803 123 4567" maxlength="10" required style="flex:1">
-    </div>
+    <div class="phone-wrap"><div class="phone-prefix">+234</div><input type="tel" id="phone" placeholder="803 123 4567" maxlength="10" required style="flex:1"></div>
     <div class="hint">We go send your cashout alert to this number.</div>
     <div class="error" id="phoneError">Enter correct 10-digit number, e.g. 8031234567</div>
-
     <label>Password</label>
     <input type="password" id="password" placeholder="Create strong password" minlength="6" required>
     <span class="show-pass" onclick="togglePass()">Show password</span>
     <div class="hint">Min 6 characters. Never share am with anybody.</div>
-
     <label>Confirm Password</label>
     <input type="password" id="confirmPassword" placeholder="Type password again" required>
     <div class="error" id="passError">Passwords no match</div>
-
+    <div class="error" id="serverError"></div>
     <div class="check-row">
       <input type="checkbox" id="ageCheck" required>
       <label for="ageCheck" style="margin:0"><small>I confirm say I be <b style="color:#fff">18+ years</b> and I agree to KudiBall Terms. I know say betting fit be addictive, I go play responsibly.</small></label>
     </div>
-
     <button type="submit" class="cta-btn" id="signupBtn">CREATE MY ACCOUNT →</button>
     <div class="divider">Already get account?</div>
     <a href="login.html" class="login-link">LOGIN TO BET</a>
   </form>
-
-  <div class="trust">
-    <div><b>₦200</b><small>Min Deposit</small></div>
-    <div><b>2 Mins</b><small>Fast Cashout</small></div>
-    <div><b>100%</b><small>Safe & Secure</small></div>
-  </div>
-
+  <div class="trust"><div><b>₦200</b><small>Min Deposit</small></div><div><b>2 Mins</b><small>Fast Cashout</small></div><div><b>100%</b><small>Safe & Secure</small></div></div>
   <footer>© 2026 KudiBall - kudiball.net.ng<br>18+ Only. Play Responsibly.<br>support@kudiball.net.ng</footer>
 </div>
-
 <script>
+const API = 'https://kudiball.onrender.com';
 function togglePass(){let p=document.getElementById('password');p.type=p.type==='password'?'text':'password';}
-function doSignup(e){
+async function doSignup(e){
   e.preventDefault();
   let name=document.getElementById('fullName').value.trim();
   let phone=document.getElementById('phone').value.trim();
@@ -127,12 +101,23 @@ function doSignup(e){
   let confirm=document.getElementById('confirmPassword').value;
   document.getElementById('phoneError').style.display='none';
   document.getElementById('passError').style.display='none';
+  document.getElementById('serverError').style.display='none';
   if(!/^[789][0-9]{9}$/.test(phone)){document.getElementById('phoneError').style.display='block';return;}
   if(pass!==confirm){document.getElementById('passError').style.display='block';return;}
-  let user={name:name,phone:"+234"+phone,created:new Date().toISOString()};
-  localStorage.setItem('kudiball_user',JSON.stringify(user));
-  let btn=document.getElementById('signupBtn');btn.innerText="Account Don Create... Redirecting...";btn.disabled=true;
-  setTimeout(()=>{alert("Welcome to KudiBall, "+name+"! 🎉\nYour account don create.\nNow login to deposit and place bet.");window.location.href="login.html";},800);
+  let btn=document.getElementById('signupBtn');btn.innerText='Creating account... Please wait (server dey wake up)';btn.disabled=true;
+  try{
+    let res = await fetch(API+'/api/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name, phone:'+234'+phone, password:pass})});
+    let data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Signup fail');
+    localStorage.setItem('kudiball_token', data.token);
+    localStorage.setItem('kudiball_user', JSON.stringify(data.user));
+    alert('Welcome to KudiBall, '+name+'! 🎉\nYour real account don create.\nYou get ₦200 bonus for wallet.');
+    window.location.href='login.html';
+  }catch(err){
+    document.getElementById('serverError').innerText = err.message;
+    document.getElementById('serverError').style.display='block';
+    btn.innerText='CREATE MY ACCOUNT →';btn.disabled=false;
+  }
 }
 </script>
 </body>
