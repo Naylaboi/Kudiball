@@ -3,11 +3,13 @@ const cors = require('cors');
 const { Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 require('dotenv').config();
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+// Keep raw body for Paystack webhook signature check
+app.use(express.json({ verify: (req,res,buf)=>{ req.rawBody = buf; } }));
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -15,6 +17,10 @@ const pool = new Pool({
 });
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kudiball-secret-change-this';
+
+// --- PAYSTACK CONFIG - NEW ---
+const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY || '';
+const PAYSTACK_PUBLIC = process.env.PAYSTACK_PUBLIC_KEY || 'pk_test_5a2389c305f35bd971a67f293454fbef4fd53c45';
 
 // --- ODDSAPI CONFIG ---
 const ODDS_API_KEY = process.env.ODDS_API_KEY || 'bd44d00b0ac71755a270bc41ae146d98';
@@ -86,6 +92,9 @@ async function initDB(){
   await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS external_id VARCHAR(100)`);
   await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS commence_time TIMESTAMP`);
   await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW()`);
+  // Paystack - NEW, safe, no delete your data
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS reference VARCHAR(100)`);
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS email VARCHAR(200)`);
 
   // Seed matches if empty - only as fallback if OddsAPI never runs
   const c = await pool.query(`SELECT COUNT(*) FROM matches`);
@@ -225,7 +234,66 @@ app.get('/api/bets', auth, async (req,res)=>{
   res.json(b.rows);
 });
 
-// --- DEPOSIT (Demo - later Paystack webhook go call this) ---
+// --- PAYSTACK: INIT DEPOSIT - NEW ---
+app.post('/api/paystack/init', auth, async (req,res)=>{
+  const {amount, email} = req.body;
+  if(!amount || amount < 200) return res.status(400).json({error:'Min deposit ₦200'});
+  if(!PAYSTACK_SECRET) return res.status(500).json({error:'Paystack secret key never set for Render'});
+  try{
+    const u = await pool.query(`SELECT * FROM users WHERE id=$1`,[req.user.id]);
+    const userEmail = email || (u.rows[0].phone.replace(/^0/,'234') + '@kudiball.net.ng');
+    const reference = 'KB-' + req.user.id + '-' + Date.now();
+    // Save as pending first - so webhook / verify no fit credit twice
+    await pool.query(`INSERT INTO transactions (user_id,type,amount,status,reference,email) VALUES ($1,'deposit',$2,'pending',$3,$4)`,[req.user.id, amount, reference, userEmail]);
+    const r = await fetch('https://api.paystack.co/transaction/initialize',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+PAYSTACK_SECRET,'Content-Type':'application/json'},
+      body: JSON.stringify({email:userEmail, amount: Math.round(amount*100), reference, callback_url:'https://kudiball.net.ng/dashboard.html?paystack=success'})
+    });
+    const data = await r.json();
+    if(!data.status) return res.status(400).json({error:data.message||'Paystack init fail'});
+    res.json({ok:true, authorization_url:data.data.authorization_url, reference, publicKey:PAYSTACK_PUBLIC});
+  }catch(e){ res.status(500).json({error:e.message}); }
+});
+
+// --- PAYSTACK: VERIFY AFTER PAYMENT - NEW ---
+app.get('/api/paystack/verify/:reference', auth, async (req,res)=>{
+  const {reference} = req.params;
+  if(!PAYSTACK_SECRET) return res.status(500).json({error:'Paystack secret never set'});
+  try{
+    const r = await fetch(`https://api.paystack.co/transaction/verify/${reference}`,{headers:{'Authorization':'Bearer '+PAYSTACK_SECRET}});
+    const data = await r.json();
+    if(!data.status || data.data.status !== 'success') return res.json({ok:false, status:data.data?.status||'failed'});
+    const t = await pool.query(`SELECT * FROM transactions WHERE reference=$1`,[reference]);
+    if(!t.rows.length) return res.status(404).json({error:'Transaction not found'});
+    if(t.rows[0].status === 'completed') return res.json({ok:true, already:true, amount:t.rows[0].amount});
+    const amount = data.data.amount / 100;
+    await pool.query(`UPDATE wallets SET balance = balance + $1 WHERE user_id=$2`,[amount, t.rows[0].user_id]);
+    await pool.query(`UPDATE transactions SET status='completed' WHERE reference=$1`,[reference]);
+    res.json({ok:true, amount});
+  }catch(e){ res.status(500).json({error:e.message}); }
+});
+
+// --- PAYSTACK: WEBHOOK - NEW (for when user close browser before verify) ---
+app.post('/api/paystack/webhook', async (req,res)=>{
+  try{
+    const hash = crypto.createHmac('sha512', PAYSTACK_SECRET).update(req.rawBody).digest('hex');
+    if(hash !== req.headers['x-paystack-signature']) return res.status(401).send('Invalid signature');
+    const event = req.body;
+    if(event.event === 'charge.success'){
+      const reference = event.data.reference;
+      const t = await pool.query(`SELECT * FROM transactions WHERE reference=$1`,[reference]);
+      if(t.rows.length && t.rows[0].status !== 'completed'){
+        const amount = event.data.amount / 100;
+        await pool.query(`UPDATE wallets SET balance = balance + $1 WHERE user_id=$2`,[amount, t.rows[0].user_id]);
+        await pool.query(`UPDATE transactions SET status='completed' WHERE reference=$1`,[reference]);
+      }
+    }
+    res.sendStatus(200);
+  }catch(e){ res.sendStatus(200); }
+});
+
+// --- DEPOSIT (Demo - keep for backup, dashboard go use Paystack now) ---
 app.post('/api/deposit', auth, async (req,res)=>{
   const {amount} = req.body;
   if(amount < 200) return res.status(400).json({error:'Min deposit ₦200'});
