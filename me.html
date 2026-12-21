@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Me - KudiBall</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+  body{background:#0a0a0a;color:#fff;padding-bottom:110px;overflow-x:hidden}
+  a{text-decoration:none;color:inherit}
+  .container{max-width:480px;margin:0 auto;padding:0 16px}
+
+  /* === KUDIBALL ANIMATIONS === */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.4)}50%{box-shadow:0 0 0 10px rgba(245,179,1,0)}}
+  @keyframes popIn{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}
+  .fade-up{animation:fadeUp .6s ease both}
+  .float{animation:floatY 3s ease-in-out infinite}
+
+  /* HEADER - GRADIENT, NOT SPORTYBET PLAIN */
+  header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#14532d,#0a0a0a 60%,#3a2c00);padding:14px 0;border-bottom:2px solid #f5b301}
+  .header-in{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-size:22px;font-weight:900}
+  .logo span:first-child{color:#22c55e}
+  .logo span:last-child{color:#f5b301}
+  .settings{font-size:22px;cursor:pointer;background:#161616;padding:8px;border-radius:50%}
+
+  /* PROFILE CARD - GREEN TO GOLD, OWN STYLE */
+  .profile-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:18px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both}
+  .profile-card::after{content:"⚽";position:absolute;right:8px;bottom:-20px;font-size:90px;opacity:.15;transform:rotate(-15deg)}
+  .profile-row{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
+  .avatar{width:60px;height:60px;border-radius:50%;background:#000;color:#f5b301;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;border:3px solid #fff;flex-shrink:0;cursor:pointer}
+  .profile-info{flex:1}
+  .profile-info b{font-size:18px;display:block}
+  .profile-info small{font-weight:700;font-size:12px}
+  .tier{background:#000;color:#f5b301;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block;margin-top:4px}
+  .progress{height:7px;background:rgba(0,0,0,.2);border-radius:999px;margin-top:12px;overflow:hidden}
+  .progress-bar{width:35%;height:100%;background:#000;border-radius:999px}
+  .next{font-size:11px;font-weight:700;text-align:right;margin-top:6px}
+
+  /* BALANCE CARD - DARK WITH GOLD BORDER */
+  .balance-card{background:#161616;border:1px solid #f5b301;border-radius:22px;padding:16px;margin-top:14px;animation:fadeUp .6s ease both}
+  .balance-top{display:flex;justify-content:space-between;align-items:center}
+  .balance-top small{color:#a3a3a3;font-size:13px}
+  .balance-top b{font-size:26px}
+  .balance-top b span{font-size:14px;color:#f5b301}
+  .eye{cursor:pointer;font-size:20px}
+  .wallet-btns{display:flex;gap:10px;margin-top:14px}
+  .wallet-btns button{flex:1;padding:13px;border-radius:999px;font-weight:900;font-size:14px;border:none;cursor:pointer}
+  .deposit-btn{background:#22c55e;color:#000}
+  .withdraw-btn{background:#f5b301;color:#000}
+
+  /* LOYALTY - DARK, GOLD TEXT, SHINE */
+  .loyalty{background:#161616;border:2px dashed #22c55e;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-top:14px;animation:fadeUp .6s ease both}
+  .loyalty b{font-size:16px}
+  .loyalty b span{color:#f5b301}
+  .shine{background:linear-gradient(90deg,#f5b301,#fff,#f5b301);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.5s linear infinite;font-weight:900}
+
+  /* 3 BOXES - DARK CARDS, NOT WHITE */
+  .three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+  .three div{background:#161616;border:1px solid #333;border-radius:18px;padding:14px 6px;text-align:center;cursor:pointer;font-size:12px;line-height:1.4;animation:slideIn .5s ease both}
+  .three div:active{transform:scale(.96);border-color:#f5b301}
+  .three .icon{font-size:24px;display:block;margin-bottom:6px}
+  .three b{display:block;font-size:13px}
+
+  /* LIST - DARK CARDS, NOT SPORTYBET WHITE LIST */
+  .list{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+  .row{background:#161616;border:1px solid #333;border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;animation:slideIn .5s ease both}
+  .row:active{border-color:#22c55e;transform:scale(.98)}
+  .row-left{display:flex;gap:12px;align-items:center}
+  .row-icon{width:42px;height:42px;background:#262626;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .row-left b{display:block;font-size:14px}
+  .row-left small{color:#a3a3a3;font-size:12px}
+  .row-right{font-weight:900;color:#f5b301;font-size:14px;display:flex;gap:6px;align-items:center}
+  .new-badge{background:#f5b301;color:#000;font-size:10px;padding:3px 8px;border-radius:999px;font-weight:900}
+  .zero-badge{background:#22c55e;color:#000;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:900}
+
+  /* BOTTOM NAV - FLOATING DOCK */
+  .bottom-nav{position:fixed;bottom:12px;left:12px;right:12px;background:#161616;border:1px solid #f5b301;border-radius:20px;display:flex;max-width:456px;margin:0 auto;z-index:90;padding:6px}
+  .bottom-nav a{flex:1;text-align:center;padding:8px 2px;font-size:11px;color:#a3a3a3;border-radius:14px}
+  .bottom-nav a.active{background:#f5b301;color:#000;font-weight:900}
+  .bottom-nav .nav-icon{font-size:20px;display:block}
+
+  /* MODAL */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center;z-index:100}
+  .modal-box{background:#161616;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px;padding-bottom:30px;animation:fadeUp .3s ease}
+  .modal-box h3{font-size:18px;margin-bottom:6px}
+  .modal-box input,.modal-box select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:15px;margin:8px 0}
+  .modal-btn{width:100%;background:linear-gradient(90deg,#22c55e,#f5b301);border:none;padding:15px;border-radius:999px;font-weight:900;margin-top:10px;cursor:pointer;color:#000}
+  .close{float:right;cursor:pointer;font-size:22px}
+  .bank-box{background:#0a0a0a;border:1px dashed #f5b301;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin:10px 0}
+  .bank-box b{color:#f5b301}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header><div class="header-in">
+    <div class="logo"><span>Kudi</span><span>Ball</span></div>
+    <div class="settings" onclick="alert('Settings coming soon')">⚙️</div>
+  </div></header>
+
+  <!-- PROFILE CARD -->
+  <div class="profile-card float">
+    <div class="profile-row">
+      <div class="avatar" onclick="changeAvatar()" id="avatarLetter">K</div>
+      <div class="profile-info">
+        <b id="username">No username set ›</b>
+        <small>Level up your loyalty by betting more</small><br>
+        <span class="tier">⭐ TIER I • LOYALTY</span>
+      </div>
+    </div>
+    <div class="progress"><div class="progress-bar"></div></div>
+    <div class="next">Next Update: 22 Dec • 35% to Tier II</div>
+  </div>
+
+  <!-- BALANCE -->
+  <div class="balance-card">
+    <div class="balance-top">
+      <div><small>Total Balance</small><br><b>NGN <span id="balance">0.00</span></b></div>
+      <span class="eye" onclick="toggleBalance()">👁️</span>
+    </div>
+    <div class="wallet-btns">
+      <button class="deposit-btn" onclick="openModal('depositModal')">💳 Deposit</button>
+      <button class="withdraw-btn" onclick="openModal('withdrawModal')">↓ Withdraw</button>
+    </div>
+  </div>
+
+  <!-- LOYALTY -->
+  <div class="loyalty" onclick="alert('Kudi Loyalty: Bet more, earn more. Tier I to Tier V!')">
+    <div><b>Kudi <span>Loyalty</span></b><br><small style="color:#a3a3a3;font-size:12px">Bet, earn, repeat. Your rewards dey wait.</small></div>
+    <span class="shine">Earn Rewards ›</span>
+  </div>
+
+  <!-- 3 BOXES -->
+  <div class="three">
+    <div onclick="goBets()"><span class="icon">🧾</span><b>Bet History</b>Sports bets</div>
+    <div onclick="alert('Transaction Records: Deposit + Withdraw history')"><span class="icon">🔄</span><b>Transactions</b>Records</div>
+    <div onclick="alert('Lucky Wheel: Spin daily to win free bet! Coming soon')"><span class="icon">🎁</span><b>Gifts (0)</b>Lucky Wheel</div>
+  </div>
+
+  <!-- LIST - DARK CARDS -->
+  <div class="list">
+    <div class="row" onclick="alert('Your 2026 Recap coming soon')"><div class="row-left"><div class="row-icon">🔄</div><div><b>My 2026 Recap</b><small>See your year in KudiBall</small></div></div><div class="row-right"><span class="new-badge">NEW</span> ›</div></div>
+    <div class="row" onclick="alert('KudiSocial: Share bet slip, follow winners')"><div class="row-left"><div class="row-icon">👥</div><div><b>KudiSocial</b><small>Share wins, follow winners</small></div></div><div class="row-right">Create ›</div></div>
+    <div class="row" onclick="alert('Daily Streak: Bet everyday, earn bonus')"><div class="row-left"><div class="row-icon">🔥</div><div><b>Daily Streak</b><small>Keep your streak alive</small></div></div><div class="row-right"><span class="zero-badge">0</span> ›</div></div>
+    <div class="row" onclick="alert('Customer Service: support@kudiball.net.ng - Online 24/7')"><div class="row-left"><div class="row-icon">🎧</div><div><b>Customer Service</b><small>We dey online 24/7</small></div></div><div class="row-right">Online ›</div></div>
+    <div class="row" onclick="alert('No new notifications')"><div class="row-left"><div class="row-icon">🔔</div><div><b>Notification</b><small>Your alerts & updates</small></div></div><div class="row-right">›</div></div>
+    <div class="row" onclick="window.location.href='index.html'"><div class="row-left"><div class="row-icon">ⓘ</div><div><b>How To Play</b><small>Learn KudiBall in 1 min</small></div></div><div class="row-right">›</div></div>
+    <div class="row" onclick="logout()"><div class="row-left"><div class="row-icon">🚪</div><div><b>Logout</b><small>See you again, oga</small></div></div><div class="row-right">›</div></div>
+  </div>
+
+  <p style="text-align:center;color:#737373;font-size:11px;margin-top:20px">© 2026 KudiBall • 18+ Play Responsibly</p>
+</div>
+
+<div class="bottom-nav">
+  <a href="dashboard.html"><span class="nav-icon">⚽</span>Football</a>
+  <a href="dashboard.html"><span class="nav-icon">☰</span>Menu</a>
+  <a href="dashboard.html"><span class="nav-icon">🎮</span>Games</a>
+  <a href="dashboard.html"><span class="nav-icon">🧾</span>Open Bets</a>
+  <a href="me.html" class="active"><span class="nav-icon">👤</span>Me</a>
+</div>
+
+<div class="modal" id="depositModal"><div class="modal-box"><span class="close" onclick="closeModal('depositModal')">×</span><h3>Deposit Money 💰</h3><div class="bank-box">Bank: <b>Opay Digital Services</b><br>Account Number: <b>803 123 4567</b><br>Account Name: <b>KudiBall Ltd</b></div><input type="number" id="depositAmount" placeholder="Amount e.g. 5000"><button class="modal-btn" onclick="confirmDeposit()">I DON SEND AM →</button></div></div>
+<div class="modal" id="withdrawModal"><div class="modal-box"><span class="close" onclick="closeModal('withdrawModal')">×</span><h3>Withdraw ↓</h3><input type="text" id="withdrawAccount" placeholder="Account Number e.g. 8031234567"><select id="withdrawBank"><option>Opay</option><option>PalmPay</option><option>GTBank</option><option>Access Bank</option><option>First Bank</option><option>UBA</option></select><input type="number" id="withdrawAmount" placeholder="Amount e.g. 5000"><button class="modal-btn" onclick="confirmWithdraw()">REQUEST WITHDRAW →</button></div></div>
+
+<script>
+let balance=parseFloat(localStorage.getItem('kudiball_balance')||'0');
+let hidden=false;
+let saved=localStorage.getItem('kudiball_user');
+if(saved){let u=JSON.parse(saved);document.getElementById('username').innerText=u.name+" ›";document.getElementById('avatarLetter').innerText=u.name.charAt(0).toUpperCase();}
+function render(){document.getElementById('balance').innerText=balance.toLocaleString('en-NG',{minimumFractionDigits:2});}
+render();
+function toggleBalance(){hidden=!hidden;document.getElementById('balance').innerText=hidden?"****":balance.toLocaleString('en-NG',{minimumFractionDigits:2});}
+function openModal(id){document.getElementById(id).style.display='flex';}
+function closeModal(id){document.getElementById(id).style.display='none';}
+function confirmDeposit(){let a=parseInt(document.getElementById('depositAmount').value);if(!a||a<200){alert("Minimum deposit na ₦200");return;}balance+=a;localStorage.setItem('kudiball_balance',balance);render();closeModal('depositModal');alert("Deposit successful! ₦"+a.toLocaleString()+" don enter. 🎉");}
+function confirmWithdraw(){let a=parseInt(document.getElementById('withdrawAmount').value);if(!a||a<500){alert("Minimum withdrawal na ₦500");return;}if(a>balance){alert("Balance no reach");return;}balance-=a;localStorage.setItem('kudiball_balance',balance);render();closeModal('withdrawModal');alert("Withdraw received! ₦"+a.toLocaleString()+" go enter in 2 mins to 1 hour.");}
+function goBets(){window.location.href="dashboard.html";}
+function changeAvatar(){let n=prompt("Enter username:");if(n){let u=saved?JSON.parse(saved):{};u.name=n;localStorage.setItem('kudiball_user',JSON.stringify(u));location.reload();}}
+function logout(){localStorage.removeItem('kudiball_loggedin');window.location.href="index.html";}
+</script>
+</body>
+</html>
