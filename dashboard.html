@@ -57,6 +57,13 @@
   .live{color:#22c55e !important}
   .teams{font-size:16px;font-weight:900;margin:10px 0;text-align:center}
   .score{font-size:12px;color:#22c55e;text-align:center;margin-bottom:10px}
+  /* CLUB LOGOS - NEW */
+  .teams-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+  .team-side{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+  .team-side b{font-size:13px;line-height:1.2}
+  .team-logo{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:50%;padding:5px;border:2px solid #333}
+  .team-logo-fallback{width:44px;height:44px;background:linear-gradient(135deg,#22c55e,#f5b301);color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+  .vs-badge{background:#0a0a0a;border:1px solid #333;color:#a3a3a3;font-size:11px;font-weight:900;padding:6px 9px;border-radius:999px;flex-shrink:0}
   .odds{display:flex;gap:8px}
   .odd{flex:1;background:#0a0a0a;border:1px solid #333;border-radius:12px;padding:10px;text-align:center;cursor:pointer}
   .odd small{display:block;color:#a3a3a3;font-size:11px}
@@ -119,7 +126,6 @@
   .bottom-nav a{flex:1;text-align:center;padding:12px 0;font-size:12px;color:#a3a3a3}
   .bottom-nav a.active{color:#f5b301;font-weight:900}
   .bottom-nav span{display:block;font-size:18px}
-  /* SPORTS - COMING SOON DESIGN - NEW */
   .sports-item{display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;border:1px solid #333;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative;overflow:hidden}
   .sports-item:active{border-color:#22c55e}
   .sports-item.live{border-color:rgba(34,197,94,.5);background:linear-gradient(90deg,rgba(34,197,94,.08),#0a0a0a)}
@@ -198,7 +204,7 @@
   <div class="slip-list" id="slipList"></div>
   <div class="slip-boost">💚 Add more qualifying selections to boost your bonus</div>
   <div class="slip-summary">
-    <div class="slip-row"><span>Total Stake</span><span>NGN <input type="number" id="stakeInput" class="stake-input" value="100" min="100" oninput="updateWin()"></span></div>
+    <div class="slip-row"><span>Total Stake</span><span>NGN <input type="number" id="stakeInput" class="stake-input" value="100" min="100" oninput="updateWin()"></span></span></div>
     <div class="need-balance" id="needBalance">You need a balance of NGN <span id="needAmount"></span> to place this bet. Please deposit. <a href="#" onclick="closeSlip();openModal('depositModal');return false;">Go to Deposit ›</a></div>
     <div class="slip-row"><span>Total Odds</span><b id="slipOdds">1.00</b></div>
     <div class="slip-row"><span>Max Bonus</span><b id="maxBonus">₦0</b></div>
@@ -225,7 +231,6 @@
   <div class="account-err" id="accountError"></div>
   <button id="withdrawBtn" onclick="doWithdraw()" disabled>VERIFY ACCOUNT FIRST →</button>
 </div></div>
-<!-- SPORTS SHEET - NEW -->
 <div class="modal" id="sportsModal"><div class="modal-box">
   <span class="close" onclick="closeSports()">✕</span>
   <h3>All Sports ⚽🏀🎾</h3><p>Choose your sport. Football don live, others dey come soon.</p>
@@ -252,6 +257,36 @@ let verifiedAccountName = '';
 let checkTimer = null;
 function authHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token}; }
 function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
+// --- CLUB LOGOS - NEW ---
+const TEAM_LOGOS = {
+  // EPL - football-data.org crests
+  'Arsenal':'https://crests.football-data.org/57.png','Aston Villa':'https://crests.football-data.org/58.png','Brentford':'https://crests.football-data.org/402.png','Brighton':'https://crests.football-data.org/397.png','Brighton & Hove Albion':'https://crests.football-data.org/397.png','Bournemouth':'https://crests.football-data.org/1044.png','Burnley':'https://crests.football-data.org/328.png','Chelsea':'https://crests.football-data.org/61.png','Crystal Palace':'https://crests.football-data.org/354.png','Everton':'https://crests.football-data.org/62.png','Fulham':'https://crests.football-data.org/63.png','Leeds United':'https://crests.football-data.org/341.png','Leeds':'https://crests.football-data.org/341.png','Liverpool':'https://crests.football-data.org/64.png','Man City':'https://crests.football-data.org/65.png','Manchester City':'https://crests.football-data.org/65.png','Man Utd':'https://crests.football-data.org/66.png','Manchester United':'https://crests.football-data.org/66.png','Newcastle':'https://crests.football-data.org/67.png','Newcastle United':'https://crests.football-data.org/67.png',"Nottingham Forest":'https://crests.football-data.org/351.png','Nottm Forest':'https://crests.football-data.org/351.png','Sunderland':'https://crests.football-data.org/71.png','Tottenham':'https://crests.football-data.org/73.png','Tottenham Hotspur':'https://crests.football-data.org/73.png','West Ham':'https://crests.football-data.org/563.png','West Ham United':'https://crests.football-data.org/563.png','Wolves':'https://crests.football-data.org/76.png','Wolverhampton Wanderers':'https://crests.football-data.org/76.png',
+  // LaLiga
+  'Real Madrid':'https://crests.football-data.org/86.png','Barcelona':'https://crests.football-data.org/81.png','Atletico Madrid':'https://crests.football-data.org/78.png','Atletico':'https://crests.football-data.org/78.png','Sevilla':'https://crests.football-data.org/559.png','Real Sociedad':'https://crests.football-data.org/92.png','Athletic Bilbao':'https://crests.football-data.org/77.png','Athletic Club':'https://crests.football-data.org/77.png','Real Betis':'https://crests.football-data.org/90.png','Betis':'https://crests.football-data.org/90.png','Villarreal':'https://crests.football-data.org/94.png','Valencia':'https://crests.football-data.org/95.png','Getafe':'https://crests.football-data.org/82.png','Celta Vigo':'https://crests.football-data.org/558.png','Celta':'https://crests.football-data.org/558.png','Osasuna':'https://crests.football-data.org/79.png','Girona':'https://crests.football-data.org/298.png','Mallorca':'https://crests.football-data.org/89.png','Espanyol':'https://crests.football-data.org/80.png','Rayo Vallecano':'https://crests.football-data.org/87.png','Rayo':'https://crests.football-data.org/87.png','Alaves':'https://crests.football-data.org/93.png','Elche':'https://crests.football-data.org/285.png','Levante':'https://crests.football-data.org/88.png','Real Oviedo':'https://crests.football-data.org/96.png',
+  // Serie A
+  'Inter':'https://crests.football-data.org/108.png','Inter Milan':'https://crests.football-data.org/108.png','AC Milan':'https://crests.football-data.org/98.png','Milan':'https://crests.football-data.org/98.png','Juventus':'https://crests.football-data.org/109.png','Napoli':'https://crests.football-data.org/113.png','Roma':'https://crests.football-data.org/100.png','AS Roma':'https://crests.football-data.org/100.png','Lazio':'https://crests.football-data.org/110.png','Atalanta':'https://crests.football-data.org/102.png','Fiorentina':'https://crests.football-data.org/99.png','Bologna':'https://crests.football-data.org/103.png','Torino':'https://crests.football-data.org/586.png','Udinese':'https://crests.football-data.org/115.png','Como':'https://crests.football-data.org/1079.png','Genoa':'https://crests.football-data.org/107.png','Cagliari':'https://crests.football-data.org/104.png','Sassuolo':'https://crests.football-data.org/471.png','Parma':'https://crests.football-data.org/112.png','Verona':'https://crests.football-data.org/450.png','Lecce':'https://crests.football-data.org/589.png','Pisa':'https://crests.football-data.org/597.png','Cremonese':'https://crests.football-data.org/457.png',
+  // Bundesliga
+  'Bayern Munich':'https://crests.football-data.org/5.png','Bayern':'https://crests.football-data.org/5.png','Borussia Dortmund':'https://crests.football-data.org/4.png','Dortmund':'https://crests.football-data.org/4.png','Bayer Leverkusen':'https://crests.football-data.org/15.png','Leverkusen':'https://crests.football-data.org/15.png','RB Leipzig':'https://crests.football-data.org/721.png','Leipzig':'https://crests.football-data.org/721.png','Stuttgart':'https://crests.football-data.org/10.png','Frankfurt':'https://crests.football-data.org/19.png','Eintracht Frankfurt':'https://crests.football-data.org/19.png','Wolfsburg':'https://crests.football-data.org/11.png',"Borussia M'gladbach":'https://crests.football-data.org/18.png','Gladbach':'https://crests.football-data.org/18.png','Freiburg':'https://crests.football-data.org/17.png','Hoffenheim':'https://crests.football-data.org/2.png','Augsburg':'https://crests.football-data.org/16.png','Mainz':'https://crests.football-data.org/12.png','Mainz 05':'https://crests.football-data.org/12.png','Werder Bremen':'https://crests.football-data.org/12.png','Koln':'https://crests.football-data.org/1.png','FC Koln':'https://crests.football-data.org/1.png','Hamburger SV':'https://crests.football-data.org/7.png','Hamburg':'https://crests.football-data.org/7.png','Union Berlin':'https://crests.football-data.org/28.png','Heidenheim':'https://crests.football-data.org/1189.png','St Pauli':'https://crests.football-data.org/31.png',
+  // Ligue 1
+  'PSG':'https://crests.football-data.org/524.png','Paris Saint-Germain':'https://crests.football-data.org/524.png','Paris SG':'https://crests.football-data.org/524.png','Marseille':'https://crests.football-data.org/516.png','Olympique Marseille':'https://crests.football-data.org/516.png','Monaco':'https://crests.football-data.org/548.png','Lille':'https://crests.football-data.org/521.png','Lyon':'https://crests.football-data.org/523.png','Olympique Lyon':'https://crests.football-data.org/523.png','Rennes':'https://crests.football-data.org/529.png','Nice':'https://crests.football-data.org/522.png','Lens':'https://crests.football-data.org/518.png','Nantes':'https://crests.football-data.org/543.png','Strasbourg':'https://crests.football-data.org/531.png','Toulouse':'https://crests.football-data.org/532.png','Auxerre':'https://crests.football-data.org/533.png','Angers':'https://crests.football-data.org/532.png','Le Havre':'https://crests.football-data.org/534.png','Brest':'https://crests.football-data.org/512.png','Metz':'https://crests.football-data.org/545.png','Paris FC':'https://crests.football-data.org/525.png','Lorient':'https://crests.football-data.org/519.png',
+  // UCL / Others
+  'Benfica':'https://crests.football-data.org/190.png','Porto':'https://crests.football-data.org/105.png','Sporting':'https://crests.football-data.org/498.png','Sporting CP':'https://crests.football-data.org/498.png','Ajax':'https://crests.football-data.org/678.png','PSV':'https://crests.football-data.org/674.png','Feyenoord':'https://crests.football-data.org/675.png','Galatasaray':'https://crests.football-data.org/610.png','Fenerbahce':'https://crests.football-data.org/611.png','Celtic':'https://crests.football-data.org/732.png','Rangers':'https://crests.football-data.org/733.png','Olympiacos':'https://crests.football-data.org/642.png','Shakhtar Donetsk':'https://crests.football-data.org/601.png','Club Brugge':'https://crests.football-data.org/569.png','Slavia Prague':'https://crests.football-data.org/565.png','Viktoria Plzen':'https://crests.football-data.org/567.png','Salzburg':'https://crests.football-data.org/571.png','Young Boys':'https://crests.football-data.org/557.png','Dynamo Kyiv':'https://crests.football-data.org/621.png','FC Copenhagen':'https://crests.football-data.org/971.png','Copenhagen':'https://crests.football-data.org/971.png','Midtjylland':'https://crests.football-data.org/1130.png','Bodo Glimt':'https://crests.football-data.org/1037.png','Basel':'https://crests.football-data.org/564.png',
+  // NPFL - fallback initial go show if no logo
+  'Enyimba':'https://crests.football-data.org/1.png','Rangers Int.':'https://crests.football-data.org/1.png','Kano Pillars':'https://crests.football-data.org/1.png','Remo Stars':'https://crests.football-data.org/1.png','Shooting Stars':'https://crests.football-data.org/1.png','Rivers United':'https://crests.football-data.org/1.png'
+};
+function teamLogoHTML(team){
+  let url = TEAM_LOGOS[team];
+  if(!url){
+    // Try partial match e.g. "Man City" inside "Manchester City"
+    let key = Object.keys(TEAM_LOGOS).find(k => team.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(team.toLowerCase()));
+    if(key) url = TEAM_LOGOS[key];
+  }
+  if(url && !team.includes('Enyimba') && !team.includes('Pillars') && !team.includes('Remo') && !team.includes('Shooting') && !team.includes('Rivers')){
+    let safe = team.replace(/'/g,"");
+    return `<img src="${url}" class="team-logo" alt="${safe}" loading="lazy" onerror="this.outerHTML='<div class=&quot;team-logo-fallback&quot;>${team.charAt(0)}</div>'">`;
+  }
+  return `<div class="team-logo-fallback">${team.charAt(0)}</div>`;
+}
 async function loadMe(){
   try{
     let res = await fetch(API+'/api/me',{headers:{'Authorization':'Bearer '+token}});
@@ -297,7 +332,11 @@ function renderMatches(){
   document.getElementById('matchesList').innerHTML = list.map(m=>`
     <div class="match">
       <div class="match-head"><span>${m.league}</span><b class="${m.is_live?'live':''}">${m.is_live?'● LIVE '+m.time:m.time}</b></div>
-      <div class="teams">${m.home} vs ${m.away}</div>
+      <div class="teams-row">
+        <div class="team-side">${teamLogoHTML(m.home)}<b>${m.home}</b></div>
+        <div class="vs-badge">VS</div>
+        <div class="team-side">${teamLogoHTML(m.away)}<b>${m.away}</b></div>
+      </div>
       ${m.is_live?`<div class="score">${m.home_score} - ${m.away_score} • ${m.time}</div>`:''}
       <div class="odds">
         <div class="odd ${isSel(m.id,'1')?'selected':''}" onclick="togglePick(${m.id},'1',${m.odd1},'Home','${m.home} vs ${m.away}')"><small>1 • ${m.home}</small><b>${m.odd1}</b></div>
@@ -451,7 +490,6 @@ async function doWithdraw(){
   }catch(e){ alert(e.message); }
 }
 function logout(){ localStorage.removeItem('kudiball_token'); localStorage.removeItem('kudiball_user'); window.location.href='login.html'; }
-// --- SPORTS LIST - NEW ---
 const SPORTS = [
   {name:'Football', icon:'⚽', leagues:'EPL • LaLiga • Serie A • UCL • NPFL', count:'120+ matches', status:'live', progress:100},
   {name:'Basketball', icon:'🏀', leagues:'NBA • EuroLeague', count:'Coming Soon', status:'soon', progress:70},
@@ -485,10 +523,8 @@ function openSports(){
 function closeSports(){ document.getElementById('sportsModal').classList.remove('open'); }
 function selectSport(name, status){
   closeSports();
-  if(status==='live'){
-    clearSearch();
-    window.scrollTo({top:0, behavior:'smooth'});
-  } else {
+  if(status==='live'){ clearSearch(); window.scrollTo({top:0, behavior:'smooth'}); }
+  else {
     let box = document.createElement('div');
     box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
     box.innerHTML=`<div style="background:#161616;border:1px solid #f5b301;border-radius:20px;padding:22px;text-align:center;max-width:320px;width:100%">
