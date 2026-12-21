@@ -9,8 +9,6 @@
   body{background:#0a0a0a;color:#fff;overflow-x:hidden}
   a{text-decoration:none;color:inherit}
   .container{max-width:480px;margin:0 auto;padding:0 16px}
-
-  /* === KUDIBALL ANIMATIONS === */
   @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
   @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
   @keyframes pulseGreen{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}50%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}
@@ -19,23 +17,17 @@
   .fade-up{animation:fadeUp .6s ease both}
   .float{animation:floatY 3s ease-in-out infinite}
   .shine{background:linear-gradient(90deg,#22c55e,#fff,#22c55e);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.5s linear infinite}
-
-  /* HEADER */
   header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#14532d,#0a0a0a 60%,#3a2c00);padding:14px 0;border-bottom:2px solid #f5b301}
   .header-in{display:flex;justify-content:space-between;align-items:center}
   .logo{font-size:24px;font-weight:900}
   .logo span:first-child{color:#22c55e}
   .logo span:last-child{color:#f5b301}
   .back{font-size:13px;color:#a3a3a3}
-
-  /* HERO CARD */
   .hero-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:20px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both;text-align:center}
   .hero-card::after{content:"⚽";position:absolute;right:8px;bottom:-20px;font-size:80px;opacity:.15;transform:rotate(-15deg)}
   .badge{background:#000;color:#22c55e;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block}
   .hero-card h1{font-size:30px;line-height:1.1;font-weight:900;margin:12px 0 6px}
   .hero-card p{font-size:13px;font-weight:600;line-height:1.5}
-
-  /* FORM */
   .form{background:#161616;border:1px solid #333;border-radius:22px;padding:20px;margin-top:16px;animation:fadeUp .6s ease both}
   .form label{font-size:13px;color:#a3a3a3;display:block;margin-bottom:6px;margin-top:14px}
   .form label:first-child{margin-top:0}
@@ -50,8 +42,6 @@
   .cta-btn:disabled{opacity:.5;animation:none}
   .divider{text-align:center;color:#737373;font-size:12px;margin:18px 0}
   .signup-link{display:block;text-align:center;background:#fff;color:#000;padding:14px;border-radius:999px;font-weight:900;font-size:14px}
-
-  /* INFO */
   .info{background:#161616;border:1px solid #22c55e;border-radius:18px;padding:14px;margin-top:16px;display:flex;gap:12px;align-items:center;animation:fadeUp .6s ease both}
   .info-icon{font-size:24px}
   .info b{display:block;font-size:13px}
@@ -61,18 +51,15 @@
 </head>
 <body>
 <div class="container">
-
   <header><div class="header-in">
     <a href="index.html"><div class="logo"><span>Kudi</span><span>Ball</span></div></a>
     <a href="index.html" class="back">← Back</a>
   </div></header>
-
   <div class="hero-card float">
     <div class="badge">👋 WELCOME BACK, OGA</div>
     <h1>Login To <span class="shine">Bet & Win</span></h1>
     <p>Enter your phone number and password<br>to enter your KudiBall account.</p>
   </div>
-
   <form class="form" id="loginForm" onsubmit="doLogin(event)">
     <label>Phone Number</label>
     <div class="phone-wrap">
@@ -80,32 +67,27 @@
       <input type="tel" id="phone" placeholder="803 123 4567" maxlength="10" required style="flex:1">
     </div>
     <div class="error" id="phoneError">Enter correct 10-digit phone number, e.g. 8031234567</div>
-
     <label>Password</label>
     <input type="password" id="password" placeholder="Your password" required>
     <span class="show-pass" onclick="togglePass()">Show password</span>
     <span class="forgot" onclick="forgotPass()">Forgot password?</span>
     <div style="clear:both"></div>
-
     <div class="error" id="loginError" style="text-align:center;margin-top:12px">Phone or password no match. Check am again.</div>
-
     <button type="submit" class="cta-btn" id="loginBtn">LOGIN →</button>
     <div class="divider">No account yet?</div>
     <a href="signup.html" class="signup-link">CREATE FREE ACCOUNT</a>
   </form>
-
   <div class="info">
     <div class="info-icon">🛡️</div>
     <div><b>We no go ever ask for your OTP</b><small>KudiBall staff no go ever DM you for WhatsApp to ask for password or OTP. Na scam if anybody do am.</small></div>
   </div>
-
   <footer>© 2026 KudiBall - kudiball.net.ng<br>18+ Only. Play Responsibly.<br>support@kudiball.net.ng</footer>
 </div>
-
 <script>
+const API = 'https://kudiball.onrender.com';
 function togglePass(){let p=document.getElementById('password');p.type=p.type==='password'?'text':'password';}
-function forgotPass(){alert("To reset password:\n\n1. Send WhatsApp to KudiBall Support\n2. Tell them your phone number\n3. Dem go help you reset am.\n\nFor now, use the password you use for signup.");}
-function doLogin(e){
+function forgotPass(){alert("To reset password:\n\n1. Send WhatsApp to KudiBall Support\n2. Tell them your phone number\n3. Dem go help you reset am.");}
+async function doLogin(e){
   e.preventDefault();
   let phone=document.getElementById('phone').value.trim();
   let pass=document.getElementById('password').value;
@@ -113,9 +95,19 @@ function doLogin(e){
   document.getElementById('loginError').style.display='none';
   if(!/^[789][0-9]{9}$/.test(phone)){document.getElementById('phoneError').style.display='block';return;}
   if(!pass||pass.length<6){document.getElementById('loginError').innerText="Password must be at least 6 characters.";document.getElementById('loginError').style.display='block';return;}
-  localStorage.setItem('kudiball_loggedin',"+234"+phone);
-  let btn=document.getElementById('loginBtn');btn.innerText="Logging in...";btn.disabled=true;
-  setTimeout(()=>{alert("Welcome back to KudiBall! 🎉\nLogin successful.\nNow you go enter Dashboard to place bet.");window.location.href="dashboard.html";},800);
+  let btn=document.getElementById('loginBtn');btn.innerText='Logging in... Please wait';btn.disabled=true;
+  try{
+    let res = await fetch(API+'/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:'+234'+phone,password:pass})});
+    let data = await res.json();
+    if(!res.ok) throw new Error(data.error||'Login fail');
+    localStorage.setItem('kudiball_token', data.token);
+    localStorage.setItem('kudiball_user', JSON.stringify(data.user));
+    window.location.href='dashboard.html';
+  }catch(err){
+    document.getElementById('loginError').innerText = err.message;
+    document.getElementById('loginError').style.display='block';
+    btn.innerText='LOGIN →';btn.disabled=false;
+  }
 }
 </script>
 </body>
