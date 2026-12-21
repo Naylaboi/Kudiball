@@ -32,6 +32,20 @@
   .btn-withdraw{background:#fff;color:#000}
   .bonus-pill{flex:1;background:#161616;border:1px solid #f5b301;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px}
   .bonus-pill b{color:#f5b301;margin-left:4px}
+  /* SEARCH - NEW */
+  .search-wrap{display:flex;align-items:center;gap:8px;background:#161616;border:1px solid #333;border-radius:999px;padding:10px 14px;margin-top:14px}
+  .search-wrap:focus-within{border-color:#22c55e}
+  .search-icon{font-size:16px}
+  .search-wrap input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:14px}
+  .search-wrap input::placeholder{color:#737373}
+  .search-clear{background:transparent;border:none;color:#a3a3a3;font-size:14px;cursor:pointer;display:none}
+  .search-clear.show{display:block}
+  .league-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+  .league-chips::-webkit-scrollbar{display:none}
+  .league-chips button{white-space:nowrap;background:#161616;border:1px solid #333;color:#fff;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer}
+  .league-chips button.active{background:#f5b301;color:#000;border-color:#f5b301}
+  .search-count{font-size:12px;color:#a3a3a3;margin-top:8px}
+  .search-count b{color:#f5b301}
   .section{margin-top:22px}
   .section h2{font-size:18px}
   .section p{color:#a3a3a3;font-size:12px;margin-bottom:10px}
@@ -122,6 +136,24 @@
     <button class="btn-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
     <div class="bonus-pill">🎁 Bonus: <b id="bonus">₦200</b></div>
   </div>
+
+  <!-- SEARCH - NEW -->
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="Search league or team... e.g. EPL, Arsenal, LaLiga" oninput="onSearchInput(this.value)">
+    <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+  </div>
+  <div class="league-chips" id="leagueChips">
+    <button class="active" data-league="" onclick="setSearch('')">All</button>
+    <button data-league="EPL" onclick="setSearch('EPL')">EPL</button>
+    <button data-league="LaLiga" onclick="setSearch('LaLiga')">LaLiga</button>
+    <button data-league="Serie A" onclick="setSearch('Serie A')">Serie A</button>
+    <button data-league="Bundesliga" onclick="setSearch('Bundesliga')">Bundesliga</button>
+    <button data-league="Ligue 1" onclick="setSearch('Ligue 1')">Ligue 1</button>
+    <button data-league="UCL" onclick="setSearch('UCL')">UCL</button>
+    <button data-league="NPFL" onclick="setSearch('NPFL')">NPFL</button>
+  </div>
+
   <div class="section fade-up">
     <h2>Today's Matches ⚽</h2>
     <p>Pick your odds. Real matches from KudiBall backend.</p>
@@ -130,6 +162,7 @@
       <div class="tab" onclick="filterTab(this,'live')">Live</div>
       <div class="tab" onclick="filterTab(this,'upcoming')">Upcoming</div>
     </div>
+    <div class="search-count" id="searchCount" style="display:none"></div>
     <div id="matchesList" style="margin-top:14px"><p style="text-align:center;padding:20px">Loading matches... Please wait, server dey wake up</p></div>
   </div>
   <div class="section fade-up">
@@ -186,6 +219,7 @@ if(!token){ window.location.href='login.html'; }
 let matches = [];
 let selected = [];
 let currentFilter = 'all';
+let searchQuery = '';
 let userBalance = 0;
 function authHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token}; }
 function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
@@ -207,9 +241,44 @@ async function loadMatches(){
   try{ let res = await fetch(API+'/api/matches'); matches = await res.json(); renderMatches(); }
   catch(e){ document.getElementById('matchesList').innerHTML='<p style="text-align:center;color:#f5b301">Network error. Refresh page.</p>'; }
 }
+// --- SEARCH - NEW ---
+function onSearchInput(val){
+  searchQuery = val.trim().toLowerCase();
+  document.getElementById('searchClear').classList.toggle('show', !!val);
+  // Sync chips: if user type exactly a league, highlight am, else clear chips
+  document.querySelectorAll('#leagueChips button').forEach(b=>{
+    let league = (b.dataset.league||'').toLowerCase();
+    b.classList.toggle('active', league===searchQuery || (searchQuery==='' && league===''));
+  });
+  renderMatches();
+}
+function setSearch(val){
+  document.getElementById('searchInput').value = val;
+  onSearchInput(val);
+  document.getElementById('searchInput').scrollIntoView({behavior:'smooth', block:'center'});
+}
+function clearSearch(){ setSearch(''); }
 function renderMatches(){
-  let list = matches.filter(m=>{ if(currentFilter==='live') return m.is_live; if(currentFilter==='upcoming') return !m.is_live; return true; });
-  if(!list.length){ document.getElementById('matchesList').innerHTML='<p style="text-align:center;color:#a3a3a3">No matches for this filter.</p>'; return; }
+  let list = matches.filter(m=>{
+    if(currentFilter==='live' && !m.is_live) return false;
+    if(currentFilter==='upcoming' && m.is_live) return false;
+    if(searchQuery){
+      let hay = (m.league+' '+m.home+' '+m.away).toLowerCase();
+      if(!hay.includes(searchQuery)) return false;
+    }
+    return true;
+  });
+  let countEl = document.getElementById('searchCount');
+  if(searchQuery){
+    countEl.style.display='block';
+    countEl.innerHTML = `Showing <b>${list.length}</b> result(s) for "<b>${searchQuery}</b>" — <a href="#" onclick="clearSearch();return false;" style="color:#f5b301;font-weight:800">Clear ✕</a>`;
+  } else { countEl.style.display='none'; }
+  if(!list.length){
+    document.getElementById('matchesList').innerHTML = searchQuery
+      ? `<p style="text-align:center;color:#a3a3a3;padding:20px">No matches for "<b style="color:#f5b301">${searchQuery}</b>".<br>Try EPL, LaLiga, Arsenal, Chelsea...</p>`
+      : '<p style="text-align:center;color:#a3a3a3">No matches for this filter.</p>';
+    return;
+  }
   document.getElementById('matchesList').innerHTML = list.map(m=>`
     <div class="match">
       <div class="match-head"><span>${m.league}</span><b class="${m.is_live?'live':''}">${m.is_live?'● LIVE '+m.time:m.time}</b></div>
