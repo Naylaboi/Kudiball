@@ -51,7 +51,6 @@
   .status-pending{color:#f5b301}
   .status-won{color:#22c55e}
   .status-lost{color:#fff;opacity:.6}
-  /* TRANSACTIONS + INVOICE - NEW */
   .txn{background:#161616;border:1px solid #333;border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
   .txn:active{border-color:#22c55e}
   .txn-top{display:flex;justify-content:space-between;align-items:center}
@@ -84,6 +83,22 @@
   .bottom-nav a.active{color:#f5b301;font-weight:900}
   .bottom-nav span{display:block;font-size:18px}
   footer{text-align:center;color:#737373;font-size:11px;margin-top:20px}
+  /* SPORTS - COMING SOON DESIGN - NEW */
+  .sports-item{display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;border:1px solid #333;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;position:relative;overflow:hidden}
+  .sports-item:active{border-color:#22c55e}
+  .sports-item.live{border-color:rgba(34,197,94,.5);background:linear-gradient(90deg,rgba(34,197,94,.08),#0a0a0a)}
+  .sports-item.soon{opacity:.95}
+  .sports-item.soon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,rgba(245,179,1,.06));pointer-events:none}
+  .sports-item b{font-size:14px}
+  .sports-item small{color:#a3a3a3;font-size:12px;display:block}
+  .sports-badge{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .sports-badge.live{background:#22c55e;color:#000;box-shadow:0 4px 14px rgba(34,197,94,.4)}
+  .sports-badge.soon{background:linear-gradient(90deg,#f5b301,#ffdf6b);color:#000;animation:soonPulse 1.6s ease-in-out infinite}
+  @keyframes soonPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .soon-lock{font-size:18px;opacity:.6}
+  .soon-bar{height:4px;background:#222;border-radius:999px;margin-top:8px;overflow:hidden}
+  .soon-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#f5b301)}
+  .soon-notify{background:transparent;border:1px solid #f5b301;color:#f5b301;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;margin-top:8px}
 </style>
  <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
@@ -138,7 +153,6 @@
     </div>
   </div>
 
-  <!-- TRANSACTION HISTORY + INVOICE - NEW -->
   <div class="section fade-up">
     <h2>Transaction History 🧾</h2>
     <p>All deposits & withdrawals. Tap any one to see invoice.</p>
@@ -154,7 +168,6 @@
   <footer>© 2026 KudiBall • 18+ Only. Play Responsibly.</footer>
 </div>
 
-<!-- INVOICE MODAL - NEW -->
 <div class="modal" id="invoiceModal"><div class="modal-box">
   <span class="close" onclick="closeInvoice()">✕</span>
   <h3>Invoice 🧾</h3><p>KudiBall official receipt. Save or share am.</p>
@@ -163,8 +176,17 @@
   <button class="inv-btn2" onclick="downloadInvoice()">DOWNLOAD / PRINT INVOICE</button>
 </div></div>
 
+<!-- SPORTS SHEET - NEW -->
+<div class="modal" id="sportsModal"><div class="modal-box">
+  <span class="close" onclick="closeSports()">✕</span>
+  <h3>All Sports ⚽🏀🎾</h3><p>Choose your sport. Football don live, others dey come soon.</p>
+  <div id="sportsList"></div>
+  <p style="text-align:center;font-size:11px;margin-top:10px">More sports dey come — Basketball, Tennis, Cricket & more 🔥</p>
+</div></div>
+
 <div class="bottom-nav">
-  <a href="dashboard.html"><span>⚽</span>Home</a>
+  <a href="dashboard.html"><span>🏠</span>Home</a>
+  <a href="javascript:void(0)" onclick="openSports()"><span>⚽</span>Sports</a>
   <a href="bets.html"><span>🎟️</span>Bets</a>
   <a href="me.html" class="active"><span>👤</span>Me</a>
 </div>
@@ -208,7 +230,6 @@ async function loadBets(){
       <div class="mybet"><b>${b.picks}</b><small>Stake ${fmt(b.stake)} • Odds ${b.odds} • Win ${fmt(b.potential_win)} • <span class="status-${b.status}">${b.status.toUpperCase()}</span> • ${new Date(b.created_at).toLocaleString()}</small></div>`).join('');
   }catch(e){ document.getElementById('betsList').innerHTML='<p style="color:#f5b301;font-size:13px">Could not load bets. Refresh page.</p>'; }
 }
-// --- TRANSACTIONS + INVOICE - NEW ---
 async function loadTransactions(){
   try{
     let res = await fetch(API+'/api/transactions',{headers:{'Authorization':'Bearer '+token}});
@@ -281,6 +302,63 @@ function goWithdraw(){ window.location.href='dashboard.html'; }
 function support(){ alert('KudiBall Support:\n\nWhatsApp: +234 800 000 0000\nEmail: support@kudiball.net.ng\n\nWe go reply within 5 mins.'); }
 function shareApp(){ let t='Join KudiBall — Ball Don Enter, Kudi Don Enter! ⚽💰 Create free account: https://kudiball.net.ng'; if(navigator.share){ navigator.share({text:t}); } else { navigator.clipboard.writeText(t); alert('Link copied! Share am with your friends.'); } }
 function logout(){ localStorage.removeItem('kudiball_token'); localStorage.removeItem('kudiball_user'); window.location.href='login.html'; }
+// --- SPORTS LIST - NEW ---
+const SPORTS = [
+  {name:'Football', icon:'⚽', leagues:'EPL • LaLiga • Serie A • UCL • NPFL', count:'120+ matches', status:'live', progress:100},
+  {name:'Basketball', icon:'🏀', leagues:'NBA • EuroLeague', count:'Coming Soon', status:'soon', progress:70},
+  {name:'Tennis', icon:'🎾', leagues:'ATP • WTA • Grand Slams', count:'Coming Soon', status:'soon', progress:55},
+  {name:'Cricket', icon:'🏏', leagues:'IPL • T20 World Cup', count:'Coming Soon', status:'soon', progress:40},
+  {name:'American Football', icon:'🏈', leagues:'NFL', count:'Coming Soon', status:'soon', progress:45},
+  {name:'Volleyball', icon:'🏐', leagues:'World League', count:'Coming Soon', status:'soon', progress:30},
+  {name:'Rugby', icon:'🏉', leagues:'Six Nations', count:'Coming Soon', status:'soon', progress:25},
+  {name:'Ice Hockey', icon:'🏒', leagues:'NHL', count:'Coming Soon', status:'soon', progress:35},
+  {name:'Table Tennis', icon:'🏓', leagues:'World Tour', count:'Coming Soon', status:'soon', progress:20},
+  {name:'Boxing / MMA', icon:'🥊', leagues:'UFC • Boxing', count:'Coming Soon', status:'soon', progress:50},
+];
+function openSports(){
+  document.getElementById('sportsModal').classList.add('open');
+  document.getElementById('sportsList').innerHTML = SPORTS.map(s=>{
+    if(s.status==='live'){
+      return `<div class="sports-item live" onclick="selectSport('${s.name}','live')">
+        <div style="display:flex;gap:12px;align-items:center"><div style="font-size:26px">${s.icon}</div><div><b>${s.name} ⚽</b><small>${s.leagues}</small><small style="color:#22c55e;font-weight:700">${s.count} • Tap to play</small></div></div>
+        <div class="sports-badge live">● LIVE</div></div>`;
+    }
+    return `<div class="sports-item soon" onclick="selectSport('${s.name}','soon')">
+      <div style="display:flex;gap:12px;align-items:center;flex:1"><div style="font-size:26px;filter:grayscale(0.4)">${s.icon}</div>
+      <div style="flex:1"><b>${s.name} <span class="soon-lock">🔒</span></b><small>${s.leagues}</small>
+      <div class="soon-bar"><div class="soon-fill" style="width:${s.progress}%"></div></div>
+      <small style="color:#f5b301">${s.progress}% ready • Coming Soon</small><br>
+      <button class="soon-notify" onclick="event.stopPropagation(); notifySport('${s.name}')">🔔 Notify Me</button>
+      </div></div>
+      <div class="sports-badge soon">✨ SOON</div></div>`;
+  }).join('');
+}
+function closeSports(){ document.getElementById('sportsModal').classList.remove('open'); }
+function selectSport(name, status){
+  closeSports();
+  if(status==='live'){
+    window.location.href='dashboard.html';
+  } else {
+    let box = document.createElement('div');
+    box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
+    box.innerHTML=`<div style="background:#161616;border:1px solid #f5b301;border-radius:20px;padding:22px;text-align:center;max-width:320px;width:100%">
+      <div style="font-size:48px">🔒</div>
+      <h3 style="margin:10px 0 6px;color:#fff">${name} Coming Soon ✨</h3>
+      <p style="color:#a3a3a3;font-size:13px;line-height:1.5">We dey work on ${name} for KudiBall.<br>For now, enjoy <b style="color:#22c55e">Football</b> with real matches & real odds.</p>
+      <button onclick="this.closest('div').parentElement.remove(); notifySport('${name}')" style="width:100%;padding:13px;border:none;border-radius:999px;background:linear-gradient(90deg,#22c55e,#f5b301);font-weight:900;margin-top:12px;cursor:pointer">🔔 NOTIFY ME WHEN E LIVE</button>
+      <button onclick="this.closest('div').parentElement.remove(); window.location.href='dashboard.html'" style="width:100%;padding:12px;border:none;background:transparent;color:#a3a3a3;font-weight:700;margin-top:6px;cursor:pointer">Back to Football ⚽</button>
+    </div>`;
+    box.onclick=function(e){ if(e.target===box) box.remove(); };
+    document.body.appendChild(box);
+  }
+}
+function notifySport(name){
+  closeSports();
+  let list = JSON.parse(localStorage.getItem('kudiball_notify')||'[]');
+  if(!list.includes(name)){ list.push(name); localStorage.setItem('kudiball_notify', JSON.stringify(list)); }
+  alert('Done! 🔔\n\nWe go notify you when '+name+' go live for KudiBall.\nFor now, enjoy Football ⚽');
+}
+document.getElementById('sportsModal').addEventListener('click', function(e){ if(e.target===this) closeSports(); });
 loadMe(); loadBets(); loadTransactions();
 </script>
 </body>
