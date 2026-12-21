@@ -3,314 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard - KudiBall</title>
-<meta name="description" content="KudiBall Dashboard - Place bet, check wallet, cashout.">
+<title>KudiBall - Dashboard</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
-  body{background:#0a0a0a;color:#fff;padding-bottom:120px}
+  body{background:#0a0a0a;color:#fff;padding-bottom:110px}
   a{text-decoration:none;color:inherit}
   .container{max-width:480px;margin:0 auto;padding:0 16px}
 
-  /* HEADER */
-  header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;position:sticky;top:0;background:rgba(10,10,10,.95);z-index:50}
+  /* HEADER - SMALL BALANCE ONLY */
+  header{display:flex;justify-content:space-between;align-items:center;padding:12px 0;position:sticky;top:0;background:#0a0a0a;z-index:50}
   .logo{font-size:22px;font-weight:900}
   .logo span:first-child{color:#22c55e}
   .logo span:last-child{color:#f5b301}
-  .logout{font-size:13px;color:#ef4444;cursor:pointer;font-weight:700}
+  .top-right{display:flex;gap:10px;align-items:center}
+  .balance-pill{background:#161616;border:1px solid #333;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;display:flex;gap:6px;align-items:center;cursor:pointer}
+  .balance-pill b{color:#f5b301}
+  .balance-pill .plus{background:#22c55e;color:#000;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .notif{font-size:20px;cursor:pointer}
 
-  /* WALLET */
-  .wallet{background:linear-gradient(135deg,#14532d,#0a0a0a);border:1px solid #22c55e;border-radius:20px;padding:18px;margin-top:8px}
-  .wallet small{color:#a3a3a3;font-size:12px}
-  .wallet h1{font-size:32px;margin:6px 0 2px}
-  .wallet h1 span{font-size:16px;color:#f5b301}
-  .wallet p{font-size:12px;color:#d1d5db}
-  .wallet-btns{display:flex;gap:10px;margin-top:14px}
-  .wallet-btns button{flex:1;padding:12px;border-radius:999px;font-weight:900;border:none;cursor:pointer;font-size:14px}
-  .deposit-btn{background:#f5b301;color:#000}
-  .withdraw-btn{background:#fff;color:#000}
+  /* SEARCH */
+  .search{background:#161616;border-radius:999px;padding:12px 14px;display:flex;gap:8px;color:#a3a3a3;font-size:14px;margin:4px 0 12px}
+  .search input{background:transparent;border:none;outline:none;color:#fff;width:100%;font-size:14px}
+
+  /* BANNER - GREEN + GOLD ONLY */
+  .banner{background:linear-gradient(90deg,#14532d,#f5b301);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center}
+  .banner b{font-size:16px;line-height:1.3;color:#fff}
+  .banner small{font-size:12px;color:#fff;opacity:.9}
+  .banner-btn{background:#0a0a0a;color:#f5b301;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
 
   /* TABS */
-  .tabs{display:flex;gap:8px;margin-top:16px;overflow-x:auto;padding-bottom:4px}
-  .tab{background:#161616;border:1px solid #333;padding:9px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
+  .tabs{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
+  .tab{background:#161616;border:1px solid #333;padding:9px 14px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer;color:#fff}
   .tab.active{background:#f5b301;color:#000;border-color:#f5b301;font-weight:800}
 
-  /* MATCHES */
-  .section{margin-top:18px}
-  .section h2{font-size:18px;margin-bottom:10px}
-  .match{background:#161616;border-radius:16px;padding:14px;margin-bottom:10px}
+  /* LEAGUE FILTER */
+  .league-filter{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+  .league-filter div{background:#161616;border:1px solid #333;padding:7px 12px;border-radius:999px;font-size:12px;white-space:nowrap;cursor:pointer;color:#fff}
+  .league-filter div.active{background:#22c55e;color:#000;font-weight:800;border-color:#22c55e}
+
+  /* MATCH CARD */
+  .section{margin-top:16px}
+  .section-head{display:flex;justify-content:space-between;font-size:13px;color:#a3a3a3;margin-bottom:8px}
+  .match{background:#161616;border-radius:12px;padding:12px;margin-bottom:10px}
   .match-top{display:flex;justify-content:space-between;font-size:11px;color:#a3a3a3}
-  .match-teams{font-size:15px;font-weight:700;margin:8px 0 12px}
-  .odds{display:flex;gap:8px}
-  .odd{flex:1;background:#262626;border:1px solid #333;padding:10px 4px;border-radius:10px;text-align:center;cursor:pointer}
-  .odd small{display:block;color:#a3a3a3;font-size:11px}
+  .match-top .live{color:#22c55e;font-weight:800}
+  .teams{margin:10px 0}
+  .team{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+  .team span:first-child{display:flex;gap:8px;align-items:center}
+  .team-score{font-weight:800;color:#f5b301}
+  .odds-row{display:flex;gap:6px;margin-top:8px}
+  .odd{flex:1;background:#262626;border:1px solid #333;padding:10px 4px;border-radius:8px;text-align:center;cursor:pointer;color:#fff}
+  .odd small{display:block;color:#a3a3a3;font-size:10px;margin-bottom:2px}
   .odd b{font-size:14px}
   .odd.active{background:#22c55e;color:#000;border-color:#22c55e}
   .odd.active small{color:#000}
+  .more{font-size:11px;color:#a3a3a3;text-align:center;margin-top:8px;cursor:pointer}
 
-  /* BET SLIP */
-  .betslip{background:#1a1a1a;border:1px solid #f5b301;border-radius:18px;padding:16px;margin-top:16px;position:sticky;bottom:16px}
-  .betslip h3{font-size:15px}
-  .betslip p{font-size:13px;color:#a3a3a3;margin:6px 0 10px}
-  .betslip label{font-size:12px;color:#a3a3a3}
-  .betslip input{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:16px;margin:6px 0 10px;outline:none}
-  .win-box{display:flex;justify-content:space-between;background:#0a0a0a;padding:12px;border-radius:12px;font-weight:800}
-  .win-box span:last-child{color:#f5b301}
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0a0a0a;border-top:1px solid #262626;display:flex;max-width:480px;margin:0 auto;z-index:90}
+  .bottom-nav a{flex:1;text-align:center;padding:10px 2px 8px;font-size:11px;color:#a3a3a3;position:relative}
+  .bottom-nav a.active{color:#f5b301}
+  .bottom-nav .nav-icon{font-size:22px;display:block;margin-bottom:2px}
+  .nav-badge{background:#f5b301;color:#000;font-size:10px;padding:2px 6px;border-radius:999px;position:absolute;top:4px;right:18px;display:none;font-weight:800}
+
+  /* BET SLIP BUTTON - GOLD ONLY */
+  .betslip-btn{position:fixed;bottom:82px;right:16px;background:#f5b301;color:#000;padding:12px 16px;border-radius:999px;font-weight:900;font-size:14px;z-index:95;box-shadow:0 4px 20px rgba(245,179,1,.4);cursor:pointer;display:none;border:none}
+  .betslip-btn span{background:#000;color:#f5b301;padding:2px 7px;border-radius:999px;font-size:12px;margin-left:4px}
+
+  /* MODALS */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center;z-index:100}
+  .modal-box{background:#161616;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px;max-height:85vh;overflow-y:auto}
+  .modal-box h3{font-size:18px}
+  .close{float:right;cursor:pointer;font-size:22px}
+  .slip-item{background:#0a0a0a;border:1px solid #333;border-radius:12px;padding:12px;margin:12px 0;display:flex;justify-content:space-between;align-items:flex-start}
+  .slip-item b{font-size:13px;display:block}
+  .slip-item small{color:#a3a3a3;font-size:12px}
+  .slip-item .remove{color:#f5b301;cursor:pointer;font-size:18px;font-weight:900}
+  .slip-item .odd-badge{background:#22c55e;color:#000;padding:4px 8px;border-radius:8px;font-weight:800;font-size:13px}
+  .modal-box input{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:16px;margin:8px 0;outline:none}
   .quick{display:flex;gap:8px;margin-bottom:10px}
   .quick button{flex:1;background:#262626;border:1px solid #333;color:#fff;padding:8px;border-radius:999px;font-size:12px;cursor:pointer}
-  .place-btn{width:100%;background:#22c55e;border:none;padding:15px;border-radius:999px;font-weight:900;font-size:15px;margin-top:12px;cursor:pointer;color:#000}
-  .place-btn:disabled{opacity:.5}
-
-  /* MY BETS */
-  .mybet{background:#161616;border-radius:14px;padding:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-  .mybet b{font-size:14px;display:block}
-  .mybet small{color:#a3a3a3;font-size:12px}
-  .status-pending{color:#f5b301;font-weight:800;font-size:12px}
-  .status-won{color:#22c55e;font-weight:800;font-size:12px}
-
-  /* MODAL */
-  .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:100}
-  .modal-box{background:#161616;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;padding-bottom:30px}
-  .modal-box h3{font-size:18px;margin-bottom:6px}
-  .modal-box p{font-size:13px;color:#a3a3a3;margin-bottom:12px;line-height:1.5}
-  .modal-box input,.modal-box select{width:100%;padding:14px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;font-size:15px;margin:8px 0;outline:none}
-  .modal-btn{width:100%;background:#f5b301;border:none;padding:15px;border-radius:999px;font-weight:900;margin-top:10px;cursor:pointer}
-  .close{float:right;cursor:pointer;font-size:20px}
-  .bank-box{background:#0a0a0a;border:1px dashed #f5b301;border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin:10px 0}
-  .bank-box b{color:#f5b301}
-
-  footer{text-align:center;color:#525252;font-size:11px;margin-top:24px;line-height:1.6}
+  .win-box{display:flex;justify-content:space-between;background:#0a0a0a;padding:12px;border-radius:12px;font-weight:800;margin:10px 0}
+  .win-box span:last-child{color:#f5b301}
+  .place-btn{width:100%;background:#22c55e;border:none;padding:15px;border-radius:999px;font-weight:900;font-size:15px;cursor:pointer;color:#000}
 </style>
 </head>
 <body>
 <div class="container">
-
   <header>
     <div class="logo"><span>Kudi</span><span>Ball</span></div>
-    <div id="userName" style="font-size:13px;color:#a3a3a3">Hi, Oga 👋</div>
-    <span class="logout" onclick="logout()">Logout</span>
+    <div class="top-right">
+      <div class="balance-pill" onclick="window.location.href='me.html'">NGN <b id="balanceTop">0.00</b> <span class="plus">+</span></div>
+      <div class="notif" onclick="alert('No new notifications')">🔔</div>
+    </div>
   </header>
 
-  <!-- WALLET -->
-  <div class="wallet">
-    <small>YOUR BALANCE</small>
-    <h1>₦<span id="balance">0</span></h1>
-    <p>Bonus: ₦<span id="bonus">200</span> • Welcome bonus don enter!</p>
-    <div class="wallet-btns">
-      <button class="deposit-btn" onclick="openModal('depositModal')">+ DEPOSIT</button>
-      <button class="withdraw-btn" onclick="openModal('withdrawModal')">WITHDRAW ↓</button>
-    </div>
+  <div class="search">🔍 <input placeholder="Search matches, teams..." oninput="searchMatches(this.value)"></div>
+
+  <div class="banner">
+    <div><b>Welcome Bonus<br>₦200 Free Bet</b><br><small>Deposit ₦200+ to unlock</small></div>
+    <div class="banner-btn" onclick="window.location.href='me.html'">CLAIM →</div>
   </div>
 
-  <!-- TABS -->
   <div class="tabs">
-    <div class="tab active" onclick="filterTab(this,'all')">All Matches</div>
+    <div class="tab active" onclick="filterTab(this,'all')">Football</div>
     <div class="tab" onclick="filterTab(this,'live')">Live</div>
-    <div class="tab" onclick="filterTab(this,'today')">Today</div>
-    <div class="tab" onclick="filterTab(this,'mybets')">My Bets (<span id="betCount">0</span>)</div>
+    <div class="tab" onclick="alert('Load Code - enter code from friend to load ticket')">Load Code</div>
+    <div class="tab" onclick="alert('Virtuals coming soon')">Virtuals</div>
   </div>
 
-  <!-- MATCHES -->
+  <div class="league-filter">
+    <div class="active" onclick="filterLeague(this,'all')">All</div>
+    <div onclick="filterLeague(this,'EPL')">Premier League</div>
+    <div onclick="filterLeague(this,'LaLiga')">La Liga</div>
+    <div onclick="filterLeague(this,'NPFL')">NPFL</div>
+  </div>
+
   <div class="section" id="matchesSection">
-    <h2>Today's Matches ⚽</h2>
-
-    <div class="match" data-cat="today">
-      <div class="match-top"><span>Premier League • Today 5:30 PM</span><span>🔥 Hot</span></div>
-      <div class="match-teams">Arsenal vs Chelsea</div>
-      <div class="odds">
-        <div class="odd" onclick="selectOdd(this,'Arsenal vs Chelsea - Arsenal Win',2.10)"><small>1 - Home</small><b>2.10</b></div>
-        <div class="odd" onclick="selectOdd(this,'Arsenal vs Chelsea - Draw',3.40)"><small>X - Draw</small><b>3.40</b></div>
-        <div class="odd" onclick="selectOdd(this,'Arsenal vs Chelsea - Chelsea Win',3.10)"><small>2 - Away</small><b>3.10</b></div>
-      </div>
-    </div>
-
-    <div class="match" data-cat="live">
-      <div class="match-top"><span>Premier League • LIVE • 67'</span><span style="color:#22c55e">● LIVE</span></div>
-      <div class="match-teams">Man City 1 - 1 Liverpool</div>
-      <div class="odds">
-        <div class="odd" onclick="selectOdd(this,'Man City vs Liverpool - Man City Win',1.85)"><small>1 - Home</small><b>1.85</b></div>
-        <div class="odd" onclick="selectOdd(this,'Man City vs Liverpool - Draw',3.80)"><small>X - Draw</small><b>3.80</b></div>
-        <div class="odd" onclick="selectOdd(this,'Man City vs Liverpool - Liverpool Win',4.20)"><small>2 - Away</small><b>4.20</b></div>
-      </div>
-    </div>
-
-    <div class="match" data-cat="today">
-      <div class="match-top"><span>La Liga • Tomorrow 7:00 PM</span><span>⭐ Top</span></div>
-      <div class="match-teams">Real Madrid vs Barcelona</div>
-      <div class="odds">
-        <div class="odd" onclick="selectOdd(this,'Real Madrid vs Barca - Real Win',2.30)"><small>1 - Home</small><b>2.30</b></div>
-        <div class="odd" onclick="selectOdd(this,'Real Madrid vs Barca - Draw',3.30)"><small>X - Draw</small><b>3.30</b></div>
-        <div class="odd" onclick="selectOdd(this,'Real Madrid vs Barca - Barca Win',2.90)"><small>2 - Away</small><b>2.90</b></div>
-      </div>
-    </div>
-
-    <div class="match" data-cat="today">
-      <div class="match-top"><span>NPFL • Today 4:00 PM</span><span>🇳🇬 Naija</span></div>
-      <div class="match-teams">Enyimba vs Kano Pillars</div>
-      <div class="odds">
-        <div class="odd" onclick="selectOdd(this,'Enyimba vs Pillars - Enyimba Win',1.95)"><small>1 - Home</small><b>1.95</b></div>
-        <div class="odd" onclick="selectOdd(this,'Enyimba vs Pillars - Draw',3.10)"><small>X - Draw</small><b>3.10</b></div>
-        <div class="odd" onclick="selectOdd(this,'Enyimba vs Pillars - Pillars Win',3.60)"><small>2 - Away</small><b>3.60</b></div>
-      </div>
-    </div>
+    <div class="section-head"><span>Today's Football • 20 Dec</span><span>1 X 2</span></div>
+    <div id="matchList"></div>
   </div>
+  <p style="text-align:center;color:#737373;font-size:11px;margin-top:20px">© 2026 KudiBall • 18+ Play Responsibly</p>
+</div>
 
-  <!-- MY BETS -->
-  <div class="section" id="myBetsSection" style="display:none">
-    <h2>My Bets 🧾</h2>
-    <div id="myBetsList">
-      <p style="color:#a3a3a3;font-size:13px">You never place bet yet. Pick one odds above to start.</p>
-    </div>
-  </div>
+<div class="bottom-nav">
+  <a href="dashboard.html" class="active"><span class="nav-icon">⚽</span>Football</a>
+  <a href="dashboard.html"><span class="nav-icon">☰</span>AZ Menu</a>
+  <a href="dashboard.html"><span class="nav-icon">🎮</span>Games</a>
+  <a href="#" onclick="showOpenBets(event)"><span class="nav-icon">🧾</span>Open Bets <span class="nav-badge" id="openBetBadge">0</span></a>
+  <a href="me.html"><span class="nav-icon">👤</span>Me</a>
+</div>
 
-  <!-- BET SLIP -->
-  <div class="betslip" id="betslip">
-    <h3>Your Bet Slip 🧾</h3>
-    <p id="betPick">Pick one odds above to start</p>
-    <label>Stake (₦) — Min ₦100</label>
-    <div class="quick">
-      <button onclick="setStake(200)">₦200</button>
-      <button onclick="setStake(500)">₦500</button>
-      <button onclick="setStake(1000)">₦1,000</button>
-      <button onclick="setStake(5000)">₦5,000</button>
-    </div>
-    <input type="number" id="stake" placeholder="e.g. 1000" oninput="calcWin()" value="1000">
-    <div class="win-box"><span>You fit win:</span><span id="winAmount">₦0</span></div>
+<button class="betslip-btn" id="betslipBtn" onclick="openBetslip()">Bet Slip <span id="slipCount">0</span> ›</button>
+
+<div class="modal" id="betslipModal">
+  <div class="modal-box">
+    <span class="close" onclick="closeModal('betslipModal')">×</span>
+    <h3>Bet Slip (<span id="slipCount2">0</span>) 🧾</h3>
+    <p style="font-size:12px;color:#a3a3a3;margin:6px 0">Your picks go show here. Remove any you no want.</p>
+    <div id="slipList"></div>
+    <label style="font-size:12px;color:#a3a3a3">Total Stake (₦) — Min ₦100</label>
+    <div class="quick"><button onclick="setStake(200)">₦200</button><button onclick="setStake(500)">₦500</button><button onclick="setStake(1000)">₦1,000</button><button onclick="setStake(5000)">₦5,000</button></div>
+    <input type="number" id="stake" value="1000" oninput="calcWin()" placeholder="Enter stake">
+    <div class="win-box"><span>Potential Win:</span><span id="winAmount">₦0</span></div>
+    <div style="font-size:12px;color:#a3a3a3;text-align:center">Balance: ₦<span id="balanceModal">0</span> • Tap Me to deposit</div>
     <button class="place-btn" onclick="placeBet()">PLACE BET →</button>
   </div>
-
-  <footer>© 2026 KudiBall - kudiball.net.ng<br>18+ Only. Play Responsibly.</footer>
 </div>
 
-<!-- DEPOSIT MODAL -->
-<div class="modal" id="depositModal">
+<div class="modal" id="openBetsModal">
   <div class="modal-box">
-    <span class="close" onclick="closeModal('depositModal')">×</span>
-    <h3>Deposit Money 💰</h3>
-    <p>Transfer to KudiBall account, your balance go update in 2 mins.</p>
-    <div class="bank-box">
-      Bank: <b>Opay Digital Services</b><br>
-      Account Number: <b>803 123 4567</b><br>
-      Account Name: <b>KudiBall Ltd</b><br>
-      <small style="color:#a3a3a3">Use your phone number as narration</small>
-    </div>
-    <label style="font-size:12px;color:#a3a3a3">Amount you send (₦)</label>
-    <input type="number" id="depositAmount" placeholder="e.g. 5000">
-    <button class="modal-btn" onclick="confirmDeposit()">I DON SEND AM →</button>
-    <p style="text-align:center;font-size:11px;margin-top:10px">Demo: For now e go add to your balance immediately. Later we go connect Paystack.</p>
-  </div>
-</div>
-
-<!-- WITHDRAW MODAL -->
-<div class="modal" id="withdrawModal">
-  <div class="modal-box">
-    <span class="close" onclick="closeModal('withdrawModal')">×</span>
-    <h3>Withdraw Cashout ↓</h3>
-    <p>Money go enter your Opay / Bank in 2 mins to 1 hour.</p>
-    <label style="font-size:12px;color:#a3a3a3">Bank / Opay Account Number</label>
-    <input type="text" id="withdrawAccount" placeholder="e.g. 8031234567">
-    <label style="font-size:12px;color:#a3a3a3">Bank Name</label>
-    <select id="withdrawBank"><option>Opay</option><option>PalmPay</option><option>GTBank</option><option>Access Bank</option><option>First Bank</option><option>UBA</option></select>
-    <label style="font-size:12px;color:#a3a3a3">Amount (₦)</label>
-    <input type="number" id="withdrawAmount" placeholder="e.g. 5000">
-    <button class="modal-btn" onclick="confirmWithdraw()">REQUEST WITHDRAW →</button>
+    <span class="close" onclick="closeModal('openBetsModal')">×</span>
+    <h3>Open Bets 🧾</h3>
+    <div id="openBetsList" style="margin-top:12px"></div>
   </div>
 </div>
 
 <script>
-let balance = parseInt(localStorage.getItem('kudiball_balance') || '0');
-let currentOdds = 0;
-let currentPick = "";
+let balance = parseFloat(localStorage.getItem('kudiball_balance') || '0');
+let slip = JSON.parse(localStorage.getItem('kudiball_slip') || '[]');
 let myBets = JSON.parse(localStorage.getItem('kudiball_bets') || '[]');
-
-function render(){
-  document.getElementById('balance').innerText = balance.toLocaleString();
-  document.getElementById('betCount').innerText = myBets.length;
-  let saved = localStorage.getItem('kudiball_user');
-  if(saved){
-    let u = JSON.parse(saved);
-    document.getElementById('userName').innerText = "Hi, " + u.name.split(' ')[0] + " 👋";
-  }
-  // Render my bets
-  let list = document.getElementById('myBetsList');
-  if(myBets.length === 0){
-    list.innerHTML = '<p style="color:#a3a3a3;font-size:13px">You never place bet yet. Pick one odds above to start.</p>';
-  } else {
-    list.innerHTML = myBets.map(b=>`<div class="mybet"><div><b>${b.pick}</b><small>Stake ₦${b.stake.toLocaleString()} • Odds ${b.odds} • ${b.time}</small></div><div class="status-pending">PENDING</div></div>`).reverse().join('');
-  }
+let matches = [
+  {id:1, league:'EPL', time:'Today 5:30 PM', live:false, home:'Arsenal', away:'Chelsea', hs:'', as:'', o1:2.10, ox:3.40, o2:3.10},
+  {id:2, league:'EPL', time:"LIVE 67'", live:true, home:'Man City', away:'Liverpool', hs:1, as:1, o1:1.85, ox:3.80, o2:4.20},
+  {id:3, league:'LaLiga', time:'Tomorrow 7:00 PM', live:false, home:'Real Madrid', away:'Barcelona', hs:'', as:'', o1:2.30, ox:3.30, o2:2.90},
+  {id:4, league:'NPFL', time:'Today 4:00 PM', live:false, home:'Enyimba', away:'Kano Pillars', hs:'', as:'', o1:1.95, ox:3.10, o2:3.60},
+  {id:5, league:'EPL', time:'Today 8:00 PM', live:false, home:'Man United', away:'Tottenham', hs:'', as:'', o1:2.50, ox:3.20, o2:2.70},
+];
+function renderBalance(){ document.getElementById('balanceTop').innerText = balance.toLocaleString('en-NG',{minimumFractionDigits:2}); document.getElementById('balanceModal').innerText = balance.toLocaleString(); }
+function renderMatches(list){
+  document.getElementById('matchList').innerHTML = list.map(m=>`
+    <div class="match">
+      <div class="match-top"><span>${m.league} • ${m.time}</span><span>${m.live?'<span class="live">● LIVE</span>':'🔥'}</span></div>
+      <div class="teams">
+        <div class="team"><span>⚽ ${m.home}</span><span class="team-score">${m.hs}</span></div>
+        <div class="team"><span>⚽ ${m.away}</span><span class="team-score">${m.as}</span></div>
+      </div>
+      <div class="odds-row">
+        <div class="odd ${isActive(m.id,'1')?'active':''}" onclick="addToSlip(${m.id},'1','${m.home} vs ${m.away} - ${m.home} Win',${m.o1})"><small>1</small><b>${m.o1}</b></div>
+        <div class="odd ${isActive(m.id,'X')?'active':''}" onclick="addToSlip(${m.id},'X','${m.home} vs ${m.away} - Draw',${m.ox})"><small>X</small><b>${m.ox}</b></div>
+        <div class="odd ${isActive(m.id,'2')?'active':''}" onclick="addToSlip(${m.id},'2','${m.home} vs ${m.away} - ${m.away} Win',${m.o2})"><small>2</small><b>${m.o2}</b></div>
+      </div>
+      <div class="more">+85 markets ›</div>
+    </div>`).join('');
 }
-render();
-
-function selectOdd(el, pick, odds){
-  document.querySelectorAll('.odd').forEach(o=>o.classList.remove('active'));
-  el.classList.add('active');
-  currentOdds = odds; currentPick = pick;
-  document.getElementById('betPick').innerText = "You pick: " + pick + " @ " + odds;
-  calcWin();
-  document.getElementById('betslip').scrollIntoView({behavior:'smooth'});
+function isActive(id,type){ return slip.some(s=>s.id===id && s.type===type); }
+function addToSlip(id,type,pick,odds){
+  let idx = slip.findIndex(s=>s.id===id);
+  if(idx>=0 && slip[idx].type===type){ slip.splice(idx,1); }
+  else if(idx>=0){ slip[idx]={id,type,pick,odds}; }
+  else { slip.push({id,type,pick,odds}); }
+  localStorage.setItem('kudiball_slip', JSON.stringify(slip));
+  renderMatches(matches); renderSlipButton(); calcWin();
 }
-function setStake(v){ document.getElementById('stake').value = v; calcWin(); }
-function calcWin(){
-  let stake = document.getElementById('stake').value || 0;
-  document.getElementById('winAmount').innerText = "₦" + (stake * currentOdds).toLocaleString();
+function renderSlipButton(){
+  document.getElementById('slipCount').innerText = slip.length;
+  document.getElementById('slipCount2').innerText = slip.length;
+  document.getElementById('betslipBtn').style.display = slip.length>0 ? 'block' : 'none';
+  let badge = document.getElementById('openBetBadge');
+  badge.innerText = myBets.length; badge.style.display = myBets.length>0 ? 'block' : 'none';
 }
+function openBetslip(){
+  let list = document.getElementById('slipList');
+  if(slip.length===0){ list.innerHTML='<p style="color:#a3a3a3;font-size:13px">No bet for slip yet.</p>'; }
+  else { list.innerHTML = slip.map((s,i)=>`<div class="slip-item"><div><b>${s.pick}</b><small>${s.type} • Odds ${s.odds}</small></div><div style="display:flex;gap:10px;align-items:center"><span class="odd-badge">${s.odds}</span><span class="remove" onclick="removeSlip(${i})">×</span></div></div>`).join(''); }
+  calcWin(); document.getElementById('betslipModal').style.display='flex';
+}
+function removeSlip(i){ slip.splice(i,1); localStorage.setItem('kudiball_slip', JSON.stringify(slip)); renderMatches(matches); renderSlipButton(); openBetslip(); }
+function setStake(v){ document.getElementById('stake').value=v; calcWin(); }
+function calcWin(){ let stake=parseInt(document.getElementById('stake').value||0); let total=slip.reduce((a,s)=>a*s.odds,1); if(slip.length===0) total=0; document.getElementById('winAmount').innerText="₦"+(stake*total).toLocaleString(); }
 function placeBet(){
-  let stake = parseInt(document.getElementById('stake').value);
-  if(!currentOdds){ alert("Pick one odds first!"); return; }
-  if(!stake || stake < 100){ alert("Minimum stake na ₦100"); return; }
-  if(stake > balance){ alert("Balance no reach! Deposit first. Your balance na ₦" + balance.toLocaleString()); openModal('depositModal'); return; }
-  balance -= stake;
-  localStorage.setItem('kudiball_balance', balance);
-  myBets.push({pick: currentPick, stake: stake, odds: currentOdds, time: new Date().toLocaleString()});
+  let stake=parseInt(document.getElementById('stake').value);
+  if(slip.length===0){ alert("Pick one odds first"); return; }
+  if(!stake||stake<100){ alert("Minimum stake na ₦100"); return; }
+  if(stake>balance){ alert("Balance no reach! Go to Me > Deposit."); window.location.href='me.html'; return; }
+  balance-=stake; localStorage.setItem('kudiball_balance', balance);
+  let total=slip.reduce((a,s)=>a*s.odds,1);
+  myBets.push({picks:slip.map(s=>s.pick).join(' + '), stake, odds:total.toFixed(2), time:new Date().toLocaleString()});
   localStorage.setItem('kudiball_bets', JSON.stringify(myBets));
-  render();
-  alert("Bet placed! 🎉\n" + currentPick + "\nStake: ₦" + stake.toLocaleString() + "\nYou fit win: ₦" + (stake*currentOdds).toLocaleString());
-  document.getElementById('myBetsSection').style.display = 'block';
+  slip=[]; localStorage.setItem('kudiball_slip', JSON.stringify(slip));
+  renderBalance(); renderMatches(matches); renderSlipButton(); closeModal('betslipModal');
+  alert("Bet placed! 🎉\nStake: ₦"+stake.toLocaleString()+"\nYou fit win: ₦"+(stake*total).toLocaleString());
 }
-function filterTab(el, cat){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  if(cat === 'mybets'){
-    document.getElementById('matchesSection').style.display = 'none';
-    document.getElementById('myBetsSection').style.display = 'block';
-    document.getElementById('betslip').style.display = 'none';
-  } else {
-    document.getElementById('matchesSection').style.display = 'block';
-    document.getElementById('myBetsSection').style.display = 'none';
-    document.getElementById('betslip').style.display = 'block';
-    document.querySelectorAll('.match').forEach(m=>{
-      if(cat === 'all') m.style.display = 'block';
-      else if(cat === 'live') m.style.display = m.dataset.cat === 'live' ? 'block' : 'none';
-      else if(cat === 'today') m.style.display = m.dataset.cat === 'today' ? 'block' : 'none';
-    });
-  }
-}
-function openModal(id){ document.getElementById(id).style.display = 'flex'; }
-function closeModal(id){ document.getElementById(id).style.display = 'none'; }
-function confirmDeposit(){
-  let amt = parseInt(document.getElementById('depositAmount').value);
-  if(!amt || amt < 200){ alert("Minimum deposit na ₦200"); return; }
-  balance += amt;
-  localStorage.setItem('kudiball_balance', balance);
-  render();
-  closeModal('depositModal');
-  alert("Deposit successful! ₦" + amt.toLocaleString() + " don enter your wallet. 🎉");
-}
-function confirmWithdraw(){
-  let amt = parseInt(document.getElementById('withdrawAmount').value);
-  let acc = document.getElementById('withdrawAccount').value;
-  if(!acc){ alert("Enter your account number"); return; }
-  if(!amt || amt < 500){ alert("Minimum withdrawal na ₦500"); return; }
-  if(amt > balance){ alert("Balance no reach. Your balance na ₦" + balance.toLocaleString()); return; }
-  balance -= amt;
-  localStorage.setItem('kudiball_balance', balance);
-  render();
-  closeModal('withdrawModal');
-  alert("Withdraw request received! ₦" + amt.toLocaleString() + " go enter your account in 2 mins to 1 hour.");
-}
-function logout(){
-  localStorage.removeItem('kudiball_loggedin');
-  window.location.href = "index.html";
-}
+function showOpenBets(e){ e.preventDefault(); let list=document.getElementById('openBetsList'); if(myBets.length===0) list.innerHTML='<p style="color:#a3a3a3;font-size:13px">You never place bet yet.</p>'; else list.innerHTML=myBets.map(b=>`<div class="slip-item"><div><b>${b.picks}</b><small>Stake ₦${b.stake.toLocaleString()} • Odds ${b.odds} • ${b.time}</small></div><b style="color:#f5b301;font-size:12px">PENDING</b></div>`).reverse().join(''); document.getElementById('openBetsModal').style.display='flex'; }
+function filterTab(el,cat){ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); if(cat==='live') renderMatches(matches.filter(m=>m.live)); else renderMatches(matches); }
+function filterLeague(el,league){ document.querySelectorAll('.league-filter div').forEach(d=>d.classList.remove('active')); el.classList.add('active'); if(league==='all') renderMatches(matches); else renderMatches(matches.filter(m=>m.league===league)); }
+function searchMatches(q){ q=q.toLowerCase(); renderMatches(matches.filter(m=>(m.home+' '+m.away).toLowerCase().includes(q))); }
+function closeModal(id){ document.getElementById(id).style.display='none'; }
+renderBalance(); renderMatches(matches); renderSlipButton(); calcWin();
 </script>
 </body>
 </html>
