@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - KudiBall</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#0a0a0a;color:#fff;padding-bottom:40px}
+.container{max-width:720px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:50;background:#111;border-bottom:2px solid #f5b301;padding:14px 0}
+.logo{font-size:22px;font-weight:900}.logo span:first-child{color:#22c55e}.logo span:last-child{color:#f5b301}
+h2{font-size:18px;margin:20px 0 8px}
+p{color:#a3a3a3;font-size:12px;margin-bottom:10px}
+.card{background:#161616;border:1px solid #333;border-radius:16px;padding:14px;margin-bottom:12px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#161616;border:1px solid #333;border-radius:14px;padding:14px;text-align:center}
+.stat small{color:#a3a3a3;display:block;font-size:11px}.stat b{font-size:20px;color:#f5b301}
+.stat b.green{color:#22c55e}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;margin-bottom:10px;font-size:14px}
+button{padding:11px 14px;border-radius:999px;border:none;font-weight:800;cursor:pointer;font-size:13px}
+.btn-green{background:#22c55e;color:#000}.btn-gold{background:#f5b301;color:#000}.btn-red{background:#ef4444;color:#fff}.btn-grey{background:#333;color:#fff}
+.tabs{display:flex;gap:8px;margin-top:14px;overflow-x:auto}
+.tab{white-space:nowrap;padding:9px 14px;border-radius:999px;background:#161616;border:1px solid #333;color:#a3a3a3;font-size:13px;font-weight:800;cursor:pointer}
+.tab.active{background:#22c55e;color:#000;border-color:#22c55e}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0}
+.row span:first-child{color:#a3a3a3}
+.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<header><div style="display:flex;justify-content:space-between;align-items:center"><div class="logo"><span>Kudi</span><span>Ball</span> <small style="color:#f5b301;font-size:12px">ADMIN</small></div><button class="btn-grey" onclick="adminLogout()">Logout</button></div></header>
+
+<!-- LOGIN -->
+<div id="loginBox">
+  <h2>Admin Login 🔐</h2><p>Only KudiBall owner. Enter Admin Password.</p>
+  <div class="card">
+    <input type="password" id="adminPass" placeholder="Admin Password">
+    <button class="btn-green" style="width:100%;padding:14px" onclick="adminLogin()">LOGIN →</button>
+    <p id="loginErr" style="color:#fb7185;display:none;margin-top:8px">Wrong password.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="adminBox" class="hidden">
+  <h2>Overview 📊</h2>
+  <div class="stat-grid">
+    <div class="stat"><small>Total Users</small><b id="stUsers">0</b></div>
+    <div class="stat"><small>Total User Balance</small><b class="green" id="stBalance">₦0</b></div>
+    <div class="stat"><small>Pending Withdrawals</small><b id="stPendingW">0</b></div>
+    <div class="stat"><small>Pending Bets</small><b id="stPendingB">0</b></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button class="btn-gold" onclick="refreshOdds()">🔄 Refresh Real Odds Now</button>
+    <button class="btn-grey" onclick="loadAll()">↻ Reload All</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab(this,'withdrawals')">Withdrawals</div>
+    <div class="tab" onclick="showTab(this,'bets')">Settle Bets</div>
+    <div class="tab" onclick="showTab(this,'users')">Users</div>
+    <div class="tab" onclick="showTab(this,'txns')">Transactions</div>
+    <div class="tab" onclick="showTab(this,'matches')">Add Match</div>
+  </div>
+
+  <div id="tab-withdrawals">
+    <h2>Pending Withdrawals ⚡</h2><p>Send money for your Opay/Bank app FIRST, then tap Approve. Reject go return money to user.</p>
+    <div id="withdrawList"><p style="color:#737373">Loading...</p></div>
+    <h2>Recent Withdrawals</h2><div id="withdrawDone"></div>
+  </div>
+  <div id="tab-bets" class="hidden">
+    <h2>Pending Bets 🎟️</h2><p>Check real result, then mark Won / Lost. Won go credit potential_win to user.</p>
+    <div id="betsList"><p style="color:#737373">Loading...</p></div>
+  </div>
+  <div id="tab-users" class="hidden">
+    <h2>Users 👥</h2>
+    <input type="text" id="userSearch" placeholder="Search by name or phone..." oninput="renderUsers()">
+    <div id="usersList"></div>
+  </div>
+  <div id="tab-txns" class="hidden">
+    <h2>All Transactions 🧾</h2><div id="txnList"></div>
+  </div>
+  <div id="tab-matches" class="hidden">
+    <h2>Add Manual Match (NPFL / Custom)</h2><p>OddsAPI no get NPFL, so add am here.</p>
+    <div class="card">
+      <select id="mLeague"><option>NPFL</option><option>EPL</option><option>LaLiga</option><option>Serie A</option><option>Custom</option></select>
+      <input id="mHome" placeholder="Home Team - e.g. Enyimba">
+      <input id="mAway" placeholder="Away Team - e.g. Kano Pillars">
+      <input id="mTime" placeholder="Time - e.g. Today 4:00 PM">
+      <input id="mOdd1" type="number" step="0.01" placeholder="Odd 1 - e.g. 1.95">
+      <input id="mOddX" type="number" step="0.01" placeholder="Odd X - e.g. 3.10">
+      <input id="mOdd2" type="number" step="0.01" placeholder="Odd 2 - e.g. 3.60">
+      <button class="btn-green" style="width:100%" onclick="addMatch()">ADD MATCH →</button>
+    </div>
+    <h2>Bonus - Add to User</h2>
+    <div class="card">
+      <input id="bPhone" placeholder="User Phone - e.g. 0803...">
+      <input id="bAmount" type="number" placeholder="Bonus Amount - e.g. 500">
+      <button class="btn-gold" style="width:100%" onclick="addBonus()">ADD BONUS →</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+const API='https://kudiball.onrender.com';
+let ADMIN_KEY = sessionStorage.getItem('kudiball_admin') || '';
+let allUsers=[], allBets=[], allTxns=[];
+function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
+function headers(){ return {'Content-Type':'application/json','x-admin-key':ADMIN_KEY}; }
+if(ADMIN_KEY){ document.getElementById('loginBox').classList.add('hidden'); document.getElementById('adminBox').classList.remove('hidden'); loadAll(); }
+async function adminLogin(){
+  let pass=document.getElementById('adminPass').value;
+  if(!pass) return;
+  let res=await fetch(API+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:pass})});
+  let d=await res.json();
+  if(!res.ok || !d.ok){ document.getElementById('loginErr').style.display='block'; return; }
+  ADMIN_KEY=pass; sessionStorage.setItem('kudiball_admin',pass);
+  document.getElementById('loginBox').classList.add('hidden'); document.getElementById('adminBox').classList.remove('hidden'); loadAll();
+}
+function adminLogout(){ sessionStorage.removeItem('kudiball_admin'); location.reload(); }
+function showTab(el,name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); el.classList.add('active');
+  ['withdrawals','bets','users','txns','matches'].forEach(n=>document.getElementById('tab-'+n).classList.toggle('hidden', n!==name));
+}
+async function loadAll(){ loadStats(); loadWithdrawals(); loadBets(); loadUsers(); loadTxns(); }
+async function loadStats(){
+  let r=await fetch(API+'/api/admin/stats',{headers:headers()}); if(!r.ok) return;
+  let s=await r.json();
+  document.getElementById('stUsers').innerText=s.total_users;
+  document.getElementById('stBalance').innerText=fmt(s.total_balance);
+  document.getElementById('stPendingW').innerText=s.pending_withdrawals;
+  document.getElementById('stPendingB').innerText=s.pending_bets;
+}
+async function loadWithdrawals(){
+  let r=await fetch(API+'/api/admin/withdrawals',{headers:headers()}); if(!r.ok) return;
+  let list=await r.json();
+  let pend=list.filter(x=>x.status==='pending');
+  let done=list.filter(x=>x.status!=='pending');
+  document.getElementById('withdrawList').innerHTML = pend.length ? pend.map(w=>`
+    <div class="card"><div class="row"><span>User</span><b>${w.name} • ${w.phone}</b></div>
+    <div class="row"><span>Bank</span><b>${w.bank}</b></div>
+    <div class="row"><span>Account Name</span><b style="color:#f5b301">${w.account_name||'-'}</b></div>
+    <div class="row"><span>Account No</span><b>${w.account_number||'-'}</b></div>
+    <div class="row"><span>Amount</span><b style="color:#22c55e">${fmt(w.amount)}</b></div>
+    <div class="row"><span>Invoice</span><b>${w.invoice_id||'-'}</b></div>
+    <div class="row"><span>Date</span><b>${new Date(w.created_at).toLocaleString()}</b></div>
+    <div class="actions"><button class="btn-green" onclick="approveWithdraw(${w.id})">✅ I Don Send - Approve</button><button class="btn-red" onclick="rejectWithdraw(${w.id})">❌ Reject - Return Money</button></div></div>`).join('')
+    : '<p style="color:#737373">No pending withdrawals. Good!</p>';
+  document.getElementById('withdrawDone').innerHTML = done.slice(0,10).map(w=>`<div class="card"><div class="row"><span>${w.name} • ${w.bank} • ${w.account_number}</span><b>${fmt(w.amount)} • ${w.status.toUpperCase()}</b></div></div>`).join('') || '<p style="color:#737373">None yet.</p>';
+}
+async function approveWithdraw(id){
+  if(!confirm('You don send this money for your Opay/Bank app? Tap OK to mark as completed.')) return;
+  let r=await fetch(API+'/api/admin/withdrawals/'+id+'/approve',{method:'POST',headers:headers()});
+  let d=await r.json(); alert(d.message||'Approved'); loadAll();
+}
+async function rejectWithdraw(id){
+  if(!confirm('Reject? Money go return to user wallet.')) return;
+  let r=await fetch(API+'/api/admin/withdrawals/'+id+'/reject',{method:'POST',headers:headers()});
+  let d=await r.json(); alert(d.message||'Rejected'); loadAll();
+}
+async function loadBets(){
+  let r=await fetch(API+'/api/admin/bets',{headers:headers()}); if(!r.ok) return;
+  allBets=await r.json();
+  let pend=allBets.filter(b=>b.status==='pending');
+  document.getElementById('betsList').innerHTML = pend.length ? pend.map(b=>`
+    <div class="card"><div class="row"><span>User</span><b>${b.name} • ${b.phone}</b></div>
+    <div class="row"><span>Picks</span><b>${b.picks}</b></div>
+    <div class="row"><span>Stake / Odds / Win</span><b>${fmt(b.stake)} • ${b.odds} • ${fmt(b.potential_win)}</b></div>
+    <div class="row"><span>Date</span><b>${new Date(b.created_at).toLocaleString()}</b></div>
+    <div class="actions"><button class="btn-green" onclick="settleBet(${b.id},'won')">✅ WON - Pay User</button><button class="btn-red" onclick="settleBet(${b.id},'lost')">❌ LOST</button></div></div>`).join('')
+    : '<p style="color:#737373">No pending bets.</p>';
+}
+async function settleBet(id,status){
+  if(!confirm('Mark this bet as '+status.toUpperCase()+'?')) return;
+  let r=await fetch(API+'/api/admin/bets/'+id+'/settle',{method:'POST',headers:headers(),body:JSON.stringify({status})});
+  let d=await r.json(); alert(d.message||'Settled'); loadAll();
+}
+async function loadUsers(){
+  let r=await fetch(API+'/api/admin/users',{headers:headers()}); if(!r.ok) return;
+  allUsers=await r.json(); renderUsers();
+}
+function renderUsers(){
+  let q=document.getElementById('userSearch').value.toLowerCase();
+  let list=allUsers.filter(u=>(u.name+' '+u.phone).toLowerCase().includes(q));
+  document.getElementById('usersList').innerHTML=list.slice(0,50).map(u=>`
+    <div class="card"><div class="row"><span>Name</span><b>${u.name}</b></div><div class="row"><span>Phone</span><b>${u.phone}</b></div><div class="row"><span>Balance / Bonus</span><b>${fmt(u.balance)} / ${fmt(u.bonus)}</b></div><div class="row"><span>Joined</span><b>${new Date(u.created_at).toLocaleDateString()}</b></div></div>`).join('') || '<p style="color:#737373">No users.</p>';
+}
+async function loadTxns(){
+  let r=await fetch(API+'/api/admin/transactions',{headers:headers()}); if(!r.ok) return;
+  let list=await r.json();
+  document.getElementById('txnList').innerHTML=list.slice(0,50).map(t=>`<div class="card"><div class="row"><span>${t.name} • ${t.type} • ${t.invoice_id||''}</span><b>${fmt(t.amount)} • ${t.status.toUpperCase()}</b></div><div class="row"><span>${t.bank||''} ${t.account_number||''}</span><b>${new Date(t.created_at).toLocaleString()}</b></div></div>`).join('');
+}
+async function refreshOdds(){
+  let r=await fetch(API+'/api/admin/refresh-odds'); let d=await r.json(); alert('Odds refreshed! Total: '+(d.total||0));
+}
+async function addMatch(){
+  let body={league:document.getElementById('mLeague').value, home:document.getElementById('mHome').value, away:document.getElementById('mAway').value, time:document.getElementById('mTime').value, odd1:document.getElementById('mOdd1').value, oddx:document.getElementById('mOddX').value, odd2:document.getElementById('mOdd2').value};
+  if(!body.home||!body.away) return alert('Enter home + away');
+  let r=await fetch(API+'/api/admin/add-match',{method:'POST',headers:headers(),body:JSON.stringify(body)});
+  let d=await r.json(); if(!r.ok) return alert(d.error||'Fail');
+  alert('Match added!'); ['mHome','mAway','mTime','mOdd1','mOddX','mOdd2'].forEach(id=>document.getElementById(id).value='');
+}
+async function addBonus(){
+  let phone=document.getElementById('bPhone').value, amount=document.getElementById('bAmount').value;
+  if(!phone||!amount) return alert('Enter phone + amount');
+  let r=await fetch(API+'/api/admin/bonus',{method:'POST',headers:headers(),body:JSON.stringify({phone,amount})});
+  let d=await r.json(); alert(d.message||d.error||'Done'); loadUsers();
+}
+</script>
+</body>
+</html>
