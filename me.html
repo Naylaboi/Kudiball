@@ -23,6 +23,7 @@
   .logo span:first-child{color:#22c55e}
   .logo span:last-child{color:#f5b301}
   .logout{font-size:12px;color:#a3a3a3;cursor:pointer}
+  .header-balance{background:#f5b301;color:#000;padding:7px 12px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer}
   .profile-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:20px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both;text-align:center}
   .profile-card::after{content:"⚽";position:absolute;right:8px;bottom:-18px;font-size:80px;opacity:.15;transform:rotate(-15deg)}
   .avatar{width:70px;height:70px;background:#000;color:#f5b301;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin:0 auto}
@@ -61,8 +62,11 @@
 <body>
 <div class="container">
   <header><div class="header-in">
-    <div class="logo"><span>Kudi</span><span>Ball</span></div>
-    <div class="logout" onclick="logout()">Logout →</div>
+    <a href="dashboard.html"><div class="logo"><span>Kudi</span><span>Ball</span></div></a>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="header-balance" onclick="window.location.href='dashboard.html'">NGN <span id="headerBalance">0.00</span></div>
+      <div class="logout" onclick="logout()">Logout →</div>
+    </div>
   </div></header>
 
   <div class="profile-card float">
@@ -80,6 +84,7 @@
 
   <div class="menu fade-up">
     <a href="dashboard.html"><div class="menu-item"><div style="display:flex;gap:12px;align-items:center"><div class="menu-icon">⚽</div><div><b>Place Bet</b><small>Go to Dashboard to bet</small></div></div><div class="arrow">›</div></div></a>
+    <a href="bets.html"><div class="menu-item"><div style="display:flex;gap:12px;align-items:center"><div class="menu-icon">🎟️</div><div><b>Open Bets / Bet History</b><small>See your tickets, cashout</small></div></div><div class="arrow">›</div></div></a>
     <div class="menu-item" onclick="goDeposit()"><div style="display:flex;gap:12px;align-items:center"><div class="menu-icon">💰</div><div><b>Deposit</b><small>Min ₦200 — Opay / Bank</small></div></div><div class="arrow">›</div></div>
     <div class="menu-item" onclick="goWithdraw()"><div style="display:flex;gap:12px;align-items:center"><div class="menu-icon">⚡</div><div><b>Withdraw</b><small>Min ₦500 — 2 mins to 1 hour</small></div></div><div class="arrow">›</div></div>
     <div class="menu-item" onclick="support()"><div style="display:flex;gap:12px;align-items:center"><div class="menu-icon">💬</div><div><b>Support</b><small>Chat with KudiBall on WhatsApp</small></div></div><div class="arrow">›</div></div>
@@ -88,7 +93,7 @@
 
   <div class="section fade-up">
     <h2>My Bet History 🎟️</h2>
-    <p>All your real bets from backend.</p>
+    <p>All your real bets from backend. <a href="bets.html" style="color:#f5b301;font-weight:800">View full Open Bets / History →</a></p>
     <div id="betsList"><p style="color:#737373;font-size:13px">Loading bets...</p></div>
   </div>
 
@@ -109,7 +114,7 @@
 
 <div class="bottom-nav">
   <a href="dashboard.html"><span>⚽</span>Home</a>
-  <a href="dashboard.html"><span>🎟️</span>Bets</a>
+  <a href="bets.html"><span>🎟️</span>Bets</a>
   <a href="me.html" class="active"><span>👤</span>Me</a>
 </div>
 
@@ -128,6 +133,7 @@ async function loadMe(){
     document.getElementById('profileName').innerText = name;
     document.getElementById('profilePhone').innerText = data.user.phone;
     document.getElementById('profileId').innerText = 'ID: KB-'+String(data.user.id).padStart(4,'0')+' • KUDIBALL MEMBER';
+    document.getElementById('headerBalance').innerText = Number(data.wallet.balance).toLocaleString('en-NG',{minimumFractionDigits:2});
     document.getElementById('balance').innerText = fmt(data.wallet.balance);
     document.getElementById('bonus').innerText = fmt(data.wallet.bonus);
     document.getElementById('infoName').innerText = name;
@@ -141,7 +147,7 @@ async function loadBets(){
     let bets = await res.json();
     document.getElementById('totalBets').innerText = bets.length;
     if(!bets.length){ document.getElementById('betsList').innerHTML='<p style="color:#737373;font-size:13px">No bets yet. Go place your first bet for Dashboard.</p>'; return; }
-    document.getElementById('betsList').innerHTML = bets.map(b=>`
+    document.getElementById('betsList').innerHTML = bets.slice(0,5).map(b=>`
       <div class="mybet"><b>${b.picks}</b><small>Stake ${fmt(b.stake)} • Odds ${b.odds} • Win ${fmt(b.potential_win)} • <span class="status-${b.status}">${b.status.toUpperCase()}</span> • ${new Date(b.created_at).toLocaleString()}</small></div>`).join('');
   }catch(e){ document.getElementById('betsList').innerHTML='<p style="color:#f5b301;font-size:13px">Could not load bets. Refresh page.</p>'; }
 }
