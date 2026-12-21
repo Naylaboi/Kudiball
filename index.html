@@ -6,258 +6,141 @@
 <title>KudiBall - Ball Don Enter, Kudi Don Enter</title>
 <meta name="description" content="KudiBall - Bet football, win Naira. Fast cashout to Opay, PalmPay, Bank.">
 <style>
-  :root{
-    --bg:#0a0a0a;
-    --surface:#141414;
-    --surface-2:#1c1c1c;
-    --line:#262626;
-    --line-soft:#1f1f1f;
-    --text:#fafafa;
-    --muted:#a3a3a3;
-    --faint:#737373;
-    --green:#22c55e;
-    --gold:#f5b301;
-    --radius:16px;
-    --radius-sm:12px;
-    --ease:cubic-bezier(.22,.61,.36,1);
-  }
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);color:var(--text);overflow-x:hidden;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;line-height:1.5;
-    background-image:radial-gradient(600px 300px at 50% -80px,rgba(34,197,94,.10),transparent 70%);
-    background-repeat:no-repeat;
-  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+  body{background:#0a0a0a;color:#fff;overflow-x:hidden}
   a{text-decoration:none;color:inherit}
-  .container{max-width:480px;margin:0 auto;padding:0 18px 8px}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+  .container{max-width:480px;margin:0 auto;padding:0 16px}
 
-  /* LIGHT ANIMATIONS */
-  @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  @keyframes crossfade{0%{opacity:0}6%{opacity:1}33%{opacity:1}39%{opacity:0}100%{opacity:0}}
-  @keyframes dotActive{0%{background:var(--gold);transform:scale(1.15)}33%{background:var(--gold);transform:scale(1.15)}39%{background:#3a3a3a;transform:scale(1)}100%{background:#3a3a3a;transform:scale(1)}}
-  @keyframes softGlow{0%,100%{box-shadow:0 6px 20px rgba(245,179,1,.14)}50%{box-shadow:0 6px 26px rgba(245,179,1,.28)}}
-  .enter{animation:enter .6s var(--ease) both}
-  .enter.d1{animation-delay:.08s}
-  .enter.d2{animation-delay:.16s}
-  .enter.d3{animation-delay:.24s}
+  /* === KUDIBALL ANIMATIONS === */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(245,179,1,.45)}50%{box-shadow:0 0 0 12px rgba(245,179,1,0)}}
+  @keyframes popIn{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+  @keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+  @keyframes slideShow{0%{opacity:1}33%{opacity:1}38%{opacity:0}95%{opacity:0}100%{opacity:1}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:translateX(0)}}
+  .fade-up{animation:fadeUp .6s ease both}
+  .float{animation:floatY 3s ease-in-out infinite}
+  .shine{background:linear-gradient(90deg,#f5b301,#fff,#f5b301);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 2.5s linear infinite}
 
-  /* scroll reveal (only when JS is available) */
-  .js .reveal{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-  .js .reveal.in{opacity:1;transform:none}
+  /* HEADER - GRADIENT */
+  header{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,#14532d,#0a0a0a 60%,#3a2c00);padding:14px 0;border-bottom:2px solid #f5b301}
+  .header-in{display:flex;justify-content:space-between;align-items:center}
+  .logo{font-size:26px;font-weight:900}
+  .logo span:first-child{color:#22c55e}
+  .logo span:last-child{color:#f5b301}
+  .login-btn{background:#22c55e;color:#000;padding:10px 20px;border-radius:999px;font-weight:900;font-size:14px;border:none;cursor:pointer}
 
-  /* HEADER */
-  header{
-    display:flex;justify-content:space-between;align-items:center;
-    padding:14px 0;position:sticky;top:0;z-index:50;
-    background:rgba(10,10,10,.85);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-    border-bottom:1px solid var(--line-soft);margin:0 -18px;padding-left:18px;padding-right:18px;
-  }
-  .logo{font-size:24px;font-weight:800;letter-spacing:-.5px}
-  .logo span:first-child{color:var(--green)}
-  .logo span:last-child{color:var(--gold)}
-  .login-btn{
-    background:transparent;color:var(--text);padding:9px 20px;border-radius:999px;
-    font-weight:700;font-size:13px;border:1px solid #333;cursor:pointer;
-    transition:background .2s ease,border-color .2s ease,color .2s ease;
-  }
-  .login-btn:hover{background:var(--green);border-color:var(--green);color:#000}
+  /* HERO CARD - GREEN TO GOLD */
+  .hero-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:20px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both;text-align:center}
+  .hero-card::after{content:"⚽";position:absolute;right:8px;bottom:-20px;font-size:90px;opacity:.15;transform:rotate(-15deg)}
+  .badge{background:#000;color:#f5b301;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:900;display:inline-block}
+  .hero-card h1{font-size:36px;line-height:1.05;font-weight:900;margin:14px 0 8px}
+  .hero-card p{font-size:14px;font-weight:600;line-height:1.5}
+  .hero-btns{margin-top:16px;position:relative;z-index:2}
+  .cta-btn{display:block;background:#000;color:#fff;text-align:center;padding:15px;border-radius:999px;font-weight:900;font-size:15px;animation:pulseGold 2s infinite}
+  .cta-btn2{display:block;background:#fff;color:#000;text-align:center;padding:13px;border-radius:999px;font-weight:900;font-size:14px;margin-top:10px}
+  .cta-sub{font-size:11px;font-weight:700;margin-top:8px;opacity:.8}
 
-  /* HERO */
-  .hero{text-align:center;margin-top:28px}
-  .badge{
-    background:var(--surface);border:1px solid var(--line);padding:6px 14px;border-radius:999px;
-    font-size:12px;font-weight:600;color:var(--gold);display:inline-block;letter-spacing:.2px;
-  }
-  .hero h1{font-size:40px;line-height:1.08;font-weight:800;letter-spacing:-1.2px;margin:18px 0 12px}
-  .hero h1 span{color:var(--gold)}
-  .hero > p{color:var(--muted);font-size:15px;line-height:1.6;max-width:380px;margin:0 auto}
-  .cta-btn{
-    display:block;background:var(--gold);color:#000;text-align:center;padding:16px;border-radius:999px;
-    font-weight:800;font-size:15px;margin-top:24px;
-    animation:softGlow 4s ease-in-out infinite;
-    transition:transform .2s var(--ease),filter .2s ease;
-  }
-  .cta-btn:hover{transform:translateY(-1px);filter:brightness(1.06)}
-  .cta-btn:active{transform:translateY(0)}
-  .cta-btn2{
-    display:block;background:transparent;color:var(--green);text-align:center;padding:14px;border-radius:999px;
-    font-weight:700;font-size:14px;margin-top:10px;border:1px solid rgba(34,197,94,.45);
-    transition:background .2s ease,color .2s ease;
-  }
-  .cta-btn2:hover{background:var(--green);color:#000}
-  .cta-sub{font-size:11px;color:var(--faint);text-align:center;margin-top:12px}
-
-  /* HERO SLIDER */
-  .slider{position:relative;height:280px;border-radius:20px;overflow:hidden;margin-top:26px;border:1px solid var(--line);background:var(--surface)}
-  .slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:crossfade 12s infinite}
+  /* SLIDER */
+  .slider{position:relative;height:280px;border-radius:22px;overflow:hidden;margin-top:16px;border:2px solid #f5b301;animation:fadeUp .6s ease both}
+  .slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;animation:slideShow 12s infinite}
   .slider img:nth-child(1){animation-delay:0s}
   .slider img:nth-child(2){animation-delay:4s}
   .slider img:nth-child(3){animation-delay:8s}
-  .slider::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
-  .slider-label{
-    position:absolute;bottom:14px;left:14px;background:rgba(10,10,10,.72);
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    border:1px solid rgba(255,255,255,.08);padding:7px 12px;border-radius:999px;font-size:12px;font-weight:600;z-index:2
-  }
-  .dots{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:12px;color:var(--faint);font-size:12px}
-  .dots i{width:6px;height:6px;border-radius:50%;background:#3a3a3a;display:block;animation:dotActive 12s infinite}
-  .dots i:nth-child(2){animation-delay:4s}
-  .dots i:nth-child(3){animation-delay:8s}
-  .dots span{margin-left:6px}
+  .slider-label{position:absolute;bottom:12px;left:12px;background:#000;color:#f5b301;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:900;z-index:2}
+  .dots{text-align:center;margin-top:10px;color:#f5b301;font-size:12px;letter-spacing:6px}
 
   /* STATS */
-  .stats{display:flex;gap:10px;margin-top:22px}
-  .stat{flex:1;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px 8px;text-align:center}
-  .stat b{font-size:19px;display:block;font-weight:800;color:var(--gold);letter-spacing:-.3px}
-  .stat small{color:var(--muted);font-size:11px}
+  .stats{display:flex;gap:10px;margin-top:16px}
+  .stat{flex:1;background:#161616;border:1px solid #333;border-radius:18px;padding:12px;text-align:center;animation:slideIn .5s ease both}
+  .stat b{font-size:18px;display:block;color:#f5b301}
+  .stat small{color:#a3a3a3;font-size:11px}
 
-  /* SECTIONS */
-  .section{margin-top:44px}
-  .section h2{font-size:21px;font-weight:800;letter-spacing:-.4px;margin-bottom:4px}
-  .section > p{color:var(--muted);font-size:13px;margin-bottom:16px}
-
-  /* FEATURES */
-  .feature{
-    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
-    padding:16px;display:flex;gap:14px;margin-bottom:10px;align-items:flex-start;
-    transition:border-color .25s ease,background .25s ease;
-  }
-  .feature:hover{border-color:rgba(34,197,94,.4);background:var(--surface-2)}
-  .feature-icon{
-    font-size:24px;background:var(--surface-2);border:1px solid var(--line);
-    width:48px;height:48px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0
-  }
-  .feature b{display:block;font-size:15px;font-weight:700;margin-bottom:3px}
-  .feature small{color:var(--muted);font-size:12.5px;line-height:1.55;display:block}
+  /* SECTION */
+  .section{margin-top:26px}
+  .section h2{font-size:20px;margin-bottom:4px}
+  .section > p{color:#a3a3a3;font-size:13px;margin-bottom:14px}
+  .feature{background:#161616;border:1px solid #333;border-radius:20px;padding:16px;display:flex;gap:14px;margin-bottom:12px;align-items:flex-start;animation:slideIn .5s ease both}
+  .feature:active{border-color:#22c55e}
+  .feature-icon{font-size:26px;background:#0a0a0a;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid #f5b301}
+  .feature b{display:block;font-size:15px;margin-bottom:4px}
+  .feature small{color:#a3a3a3;font-size:12px;line-height:1.5;display:block}
 
   /* GALLERY */
   .gallery{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-  .gallery img{
-    width:100%;height:150px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--line);
-    transition:transform .4s var(--ease),border-color .25s ease;
-  }
-  .gallery img:hover{transform:scale(1.015);border-color:#3a3a3a}
-  .gallery img:first-child{grid-column:span 2;height:200px}
-  .gallery-caption{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+  .gallery img{width:100%;height:150px;object-fit:cover;border-radius:18px;border:1px solid #333}
+  .gallery img:first-child{grid-column:span 2;height:200px;border:2px solid #f5b301}
+  .join-btn{display:block;background:linear-gradient(90deg,#22c55e,#f5b301);color:#000;text-align:center;padding:15px;border-radius:999px;font-weight:900;font-size:15px;margin-top:14px}
 
-  /* HOW IT WORKS */
-  .step{
-    background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
-    padding:14px 16px;display:flex;gap:14px;margin-bottom:10px;align-items:center
-  }
-  .step-num{
-    background:var(--gold);color:#000;width:30px;height:30px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0
-  }
-  .step b{display:block;font-size:14px;font-weight:700}
-  .step small{color:var(--muted);font-size:12px}
+  /* STEPS */
+  .step{background:#161616;border-radius:18px;padding:14px;display:flex;gap:12px;margin-bottom:10px;align-items:center}
+  .step-num{background:#f5b301;color:#000;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+  .step b{display:block;font-size:14px}
+  .step small{color:#a3a3a3;font-size:12px}
 
   /* WINNERS */
-  .winner{
-    background:linear-gradient(135deg,rgba(20,83,45,.75),var(--surface) 75%);
-    border:1px solid rgba(34,197,94,.35);border-left:3px solid var(--green);
-    border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;line-height:1.6
-  }
-  .winner b{color:var(--gold);font-weight:700}
-  .winner small{color:#d1d5db;font-size:12.5px}
+  .winner{background:#161616;border:1px solid #22c55e;border-radius:18px;padding:14px;margin-bottom:10px}
+  .winner b{color:#f5b301}
+  .winner small{color:#d1d5db;font-size:12px}
 
   /* FAQ */
-  details{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius-sm);padding:0;margin-bottom:10px;transition:border-color .25s ease}
-  details[open]{border-color:#333}
-  summary{
-    font-weight:600;font-size:14px;cursor:pointer;list-style:none;padding:15px 16px;
-    display:flex;justify-content:space-between;align-items:center;gap:12px
-  }
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"+";color:var(--gold);font-size:20px;font-weight:400;line-height:1;transition:transform .25s var(--ease)}
-  details[open] summary::after{transform:rotate(45deg)}
-  details p{color:var(--muted);font-size:13px;padding:0 16px 16px;line-height:1.6;animation:enter .3s var(--ease) both}
+  details{background:#161616;border:1px solid #333;border-radius:16px;padding:14px;margin-bottom:10px}
+  summary{font-weight:800;font-size:14px;cursor:pointer}
+  details p{color:#a3a3a3;font-size:13px;margin-top:8px;line-height:1.5}
 
-  footer{
-    text-align:center;color:#6b6b6b;font-size:11px;line-height:1.8;
-    margin-top:44px;padding:24px 8px 28px;border-top:1px solid var(--line-soft)
-  }
-
-  /* RESPECT REDUCED MOTION */
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
-    .slider img:first-child{opacity:1}
-    .js .reveal{opacity:1;transform:none}
-  }
+  footer{text-align:center;color:#737373;font-size:11px;line-height:1.6;margin-top:28px;padding:20px}
 </style>
 </head>
 <body>
-<script>document.documentElement.classList.add('js')</script>
 <div class="container">
 
-  <header>
+  <header><div class="header-in">
     <div class="logo"><span>Kudi</span><span>Ball</span></div>
     <a href="login.html"><button class="login-btn">Login</button></a>
-  </header>
+  </div></header>
 
   <!-- HERO -->
-  <div class="hero">
-    <div class="badge enter">⚽ NIGERIA'S NEW BETTING PLATFORM</div>
-    <h1 class="enter d1">Ball Don Enter,<br><span>Kudi Don Enter</span></h1>
-    <div class="enter d2">
-      <p style="color:var(--muted);font-size:15px;line-height:1.6;max-width:380px;margin:0 auto">Bet football, win Naira. Fast cashout to Opay, PalmPay &amp; Bank. No wahala, no delay.</p>
+  <div class="hero-card float">
+    <div class="badge">⚽ NIGERIA'S NEW BETTING PLATFORM</div>
+    <h1>Ball Don Enter,<br><span class="shine">Kudi Don Enter</span></h1>
+    <p>Bet football, win Naira. Fast cashout to Opay, PalmPay & Bank. No wahala, no delay.</p>
+    <div class="hero-btns">
       <a href="signup.html" class="cta-btn">CREATE ACCOUNT — FREE →</a>
       <a href="login.html" class="cta-btn2">LOGIN TO BET</a>
       <p class="cta-sub">18+ Only. Play Responsibly. | kudiball.net.ng</p>
     </div>
   </div>
 
-  <!-- HERO SLIDER - YOUR 3 PICTURES, AUTO CHANGING -->
-  <div class="slider enter d3">
+  <!-- SLIDER -->
+  <div class="slider">
     <img src="images/promo-bet.jpg" alt="KudiBall Bet">
     <img src="images/ambassador.jpg" alt="KudiBall Ambassador">
     <img src="images/win.jpg" alt="KudiBall WIN">
     <div class="slider-label">🔥 KudiBall — Real People, Real Wins</div>
   </div>
-  <div class="dots" aria-hidden="true"><i></i><i></i><i></i><span>See the wins</span></div>
+  <div class="dots">● ● ● &nbsp; Swipe to see wins</div>
 
-  <div class="stats reveal">
+  <div class="stats fade-up">
     <div class="stat"><b>₦50k+</b><small>Paid Today</small></div>
     <div class="stat"><b>2 Mins</b><small>Fast Cashout</small></div>
     <div class="stat"><b>24/7</b><small>Fast Support</small></div>
   </div>
 
-  <!-- FEATURES - WHAT KUDIBALL CAN DO -->
-  <div class="section reveal">
+  <!-- FEATURES -->
+  <div class="section fade-up">
     <h2>What KudiBall Can Do For You</h2>
     <p>No be only betting. Na full money + football experience.</p>
-
-    <div class="feature">
-      <div class="feature-icon">⚽</div>
-      <div><b>Football Betting</b><small>Premier League, La Liga, Champions League, NPFL. Home, Draw, Away, Over/Under, Both Teams To Score.</small></div>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">⚡</div>
-      <div><b>Fast Cashout in 2 Minutes</b><small>Win enter your wallet sharp sharp. Withdraw to Opay, PalmPay, or Bank. No 24 hours wahala.</small></div>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">💰</div>
-      <div><b>Low Minimum — Start with ₦100</b><small>You no need big money. Start small, win big. Minimum deposit na ₦200.</small></div>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">🎁</div>
-      <div><b>Welcome Bonus</b><small>First deposit go give you extra bonus to play your first ticket. Terms apply.</small></div>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">📱</div>
-      <div><b>Works For Low Data Phone</b><small>Light app, fast loading, e no go chop your data finish. Works for small Android.</small></div>
-    </div>
-    <div class="feature">
-      <div class="feature-icon">🛡️</div>
-      <div><b>Safe &amp; Secure</b><small>Your money dey safe. No scam. Only official kudiball.net.ng account. We no go ever ask for your OTP.</small></div>
-    </div>
+    <div class="feature"><div class="feature-icon">⚽</div><div><b>Football Betting</b><small>Premier League, La Liga, Champions League, NPFL. Home, Draw, Away, Over/Under, Both Teams To Score.</small></div></div>
+    <div class="feature"><div class="feature-icon">⚡</div><div><b>Fast Cashout in 2 Minutes</b><small>Win enter your wallet sharp sharp. Withdraw to Opay, PalmPay, or Bank.</small></div></div>
+    <div class="feature"><div class="feature-icon">💰</div><div><b>Low Minimum — Start with ₦100</b><small>You no need big money. Start small, win big. Minimum deposit na ₦200.</small></div></div>
+    <div class="feature"><div class="feature-icon">🎁</div><div><b>Welcome Bonus</b><small>First deposit go give you extra bonus to play your first ticket.</small></div></div>
+    <div class="feature"><div class="feature-icon">📱</div><div><b>Works For Low Data Phone</b><small>Light app, fast loading, e no go chop your data finish.</small></div></div>
+    <div class="feature"><div class="feature-icon">🛡️</div><div><b>Safe & Secure</b><small>Your money dey safe. Only official kudiball.net.ng. We no go ever ask for your OTP.</small></div></div>
   </div>
 
   <!-- GALLERY -->
-  <div class="section reveal">
+  <div class="section fade-up">
     <h2>See How People Dey Win</h2>
     <p>Real vibes, real KudiBall.</p>
     <div class="gallery">
@@ -265,22 +148,22 @@
       <img src="images/promo-bet.jpg" alt="Check out my bet">
       <img src="images/ambassador.jpg" alt="KudiBall Ambassador">
     </div>
-    <p class="gallery-caption">Join 1,000+ Nigerians wey don already join KudiBall</p>
-    <a href="signup.html" class="cta-btn">JOIN KUDIBALL NOW →</a>
+    <p style="text-align:center;font-size:12px;color:#a3a3a3;margin-top:8px">Join 1,000+ Nigerians wey don already join KudiBall</p>
+    <a href="signup.html" class="join-btn">JOIN KUDIBALL NOW →</a>
   </div>
 
   <!-- HOW IT WORKS -->
-  <div class="section reveal">
+  <div class="section">
     <h2>How It Works</h2>
     <p>4 steps, you don start.</p>
     <div class="step"><div class="step-num">1</div><div><b>Create Free Account</b><small>1 minute, with your phone number</small></div></div>
     <div class="step"><div class="step-num">2</div><div><b>Deposit with Opay / Bank</b><small>Min ₦200. E enter sharp sharp</small></div></div>
-    <div class="step"><div class="step-num">3</div><div><b>Login &amp; Place Bet Inside Dashboard</b><small>Pick match, pick odds, confirm — inside your account</small></div></div>
+    <div class="step"><div class="step-num">3</div><div><b>Login & Place Bet Inside Dashboard</b><small>Pick match, pick odds, confirm — inside your account</small></div></div>
     <div class="step"><div class="step-num">4</div><div><b>Cashout in 2 Mins</b><small>Win enter wallet, withdraw to Opay</small></div></div>
   </div>
 
   <!-- WINNERS -->
-  <div class="section reveal">
+  <div class="section">
     <h2>Recent Winners 🏆</h2>
     <div class="winner"><b>Chinedu from Lagos</b><br><small>Won ₦48,500 — Arsenal vs Chelsea • 2.10 odds</small></div>
     <div class="winner"><b>Aisha from Kano</b><br><small>Won ₦22,000 — Man City vs Liverpool • 1.85 odds</small></div>
@@ -288,7 +171,7 @@
   </div>
 
   <!-- FAQ -->
-  <div class="section reveal">
+  <div class="section">
     <h2>Questions People Dey Ask</h2>
     <details><summary>How much be minimum deposit?</summary><p>Minimum deposit na ₦200. Minimum stake na ₦100. You fit start small.</p></details>
     <details><summary>How fast be cashout?</summary><p>Cashout dey enter your Opay / Bank in 2 minutes to 1 hour, depending on bank.</p></details>
@@ -296,25 +179,7 @@
     <details><summary>How I go place bet?</summary><p>Create account, login, go to Dashboard. Na inside Dashboard you go see matches and place bet. This front page na just to show you wetin KudiBall fit do.</p></details>
   </div>
 
-  <footer>
-    © 2026 KudiBall - kudiball.net.ng<br>
-    18+ Only. Play Responsibly. Betting fit be addictive, play with money wey you fit lose.<br>
-    Lagos, Nigeria • support@kudiball.net.ng
-  </footer>
+  <footer>© 2026 KudiBall - kudiball.net.ng<br>18+ Only. Play Responsibly. Betting fit be addictive, play with money wey you fit lose.<br>Lagos, Nigeria • support@kudiball.net.ng</footer>
 </div>
-
-<script>
-  // Gentle one-time reveal as sections scroll into view
-  (function(){
-    var els = document.querySelectorAll('.reveal');
-    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}
-      });
-    },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
-    els.forEach(function(e){io.observe(e)});
-  })();
-</script>
 </body>
 </html>
