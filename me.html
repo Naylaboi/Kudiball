@@ -51,6 +51,33 @@
   .status-pending{color:#f5b301}
   .status-won{color:#22c55e}
   .status-lost{color:#fff;opacity:.6}
+  /* TRANSACTIONS + INVOICE - NEW */
+  .txn{background:#161616;border:1px solid #333;border-radius:16px;padding:12px;margin-bottom:10px;cursor:pointer}
+  .txn:active{border-color:#22c55e}
+  .txn-top{display:flex;justify-content:space-between;align-items:center}
+  .txn-top b{font-size:13px}
+  .txn-top span{font-size:13px;font-weight:900}
+  .txn small{color:#a3a3a3;font-size:12px;display:block;margin-top:2px}
+  .txn-inv{color:#f5b301;font-weight:700}
+  .txn-tabs{display:flex;gap:8px;margin-bottom:10px}
+  .txn-tabs button{padding:7px 14px;border-radius:999px;background:#161616;border:1px solid #333;color:#a3a3a3;font-size:12px;font-weight:700;cursor:pointer}
+  .txn-tabs button.active{background:#f5b301;color:#000;border-color:#f5b301}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:flex-end;justify-content:center;z-index:100}
+  .modal.open{display:flex}
+  .modal-box{background:#161616;border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:20px;max-height:85vh;overflow-y:auto}
+  .modal-box h3{font-size:18px;margin-bottom:6px}
+  .modal-box p{color:#a3a3a3;font-size:12px;margin-bottom:14px}
+  .inv-box{background:#fff;color:#000;border-radius:16px;padding:18px}
+  .inv-box h2{color:#000;font-size:20px}
+  .inv-box h2 span{color:#22c55e}
+  .inv-box small{color:#666}
+  .inv-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;font-size:13px}
+  .inv-row span:first-child{color:#666}
+  .inv-row b{color:#000}
+  .inv-total{display:flex;justify-content:space-between;padding:12px 0;font-size:16px;font-weight:900}
+  .inv-btn{width:100%;padding:14px;border-radius:999px;border:none;background:linear-gradient(90deg,#22c55e,#f5b301);font-weight:900;font-size:14px;cursor:pointer;margin-top:12px}
+  .inv-btn2{width:100%;padding:14px;border-radius:999px;border:1px solid #333;background:transparent;color:#fff;font-weight:900;font-size:14px;cursor:pointer;margin-top:8px}
+  .close{cursor:pointer;color:#a3a3a3;font-size:18px;float:right}
   .logout-btn{display:block;width:100%;background:#fff;color:#000;text-align:center;padding:15px;border-radius:999px;font-weight:900;font-size:14px;margin-top:20px;border:none;cursor:pointer}
   .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #f5b301;display:flex;z-index:70}
   .bottom-nav a{flex:1;text-align:center;padding:12px 0;font-size:12px;color:#a3a3a3}
@@ -110,9 +137,30 @@
     </div>
   </div>
 
+  <!-- TRANSACTION HISTORY + INVOICE - NEW -->
+  <div class="section fade-up">
+    <h2>Transaction History 🧾</h2>
+    <p>All deposits & withdrawals. Tap any one to see invoice.</p>
+    <div class="txn-tabs">
+      <button class="active" onclick="setTxnFilter(this,'all')">All</button>
+      <button onclick="setTxnFilter(this,'deposit')">Deposits</button>
+      <button onclick="setTxnFilter(this,'withdraw')">Withdrawals</button>
+    </div>
+    <div id="txnList"><p style="color:#737373;font-size:13px">Loading transactions...</p></div>
+  </div>
+
   <button class="logout-btn" onclick="logout()">LOGOUT</button>
   <footer>© 2026 KudiBall • 18+ Only. Play Responsibly.</footer>
 </div>
+
+<!-- INVOICE MODAL - NEW -->
+<div class="modal" id="invoiceModal"><div class="modal-box">
+  <span class="close" onclick="closeInvoice()">✕</span>
+  <h3>Invoice 🧾</h3><p>KudiBall official receipt. Save or share am.</p>
+  <div class="inv-box" id="invoiceBox"><p style="text-align:center;color:#666">Loading...</p></div>
+  <button class="inv-btn" onclick="shareInvoice()">SHARE INVOICE →</button>
+  <button class="inv-btn2" onclick="downloadInvoice()">DOWNLOAD / PRINT INVOICE</button>
+</div></div>
 
 <div class="bottom-nav">
   <a href="dashboard.html"><span>⚽</span>Home</a>
@@ -124,6 +172,11 @@
 const API = 'https://kudiball.onrender.com';
 const token = localStorage.getItem('kudiball_token');
 if(!token){ window.location.href='login.html'; }
+let allTxns = [];
+let txnFilter = 'all';
+let currentInvoice = null;
+let currentUserName = '';
+let currentUserPhone = '';
 function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
 async function loadMe(){
   try{
@@ -131,6 +184,7 @@ async function loadMe(){
     if(!res.ok) throw new Error('Session expire');
     let data = await res.json();
     let name = data.user.name;
+    currentUserName = name; currentUserPhone = data.user.phone;
     document.getElementById('avatar').innerText = name.charAt(0).toUpperCase();
     document.getElementById('profileName').innerText = name;
     document.getElementById('profilePhone').innerText = data.user.phone;
@@ -153,12 +207,80 @@ async function loadBets(){
       <div class="mybet"><b>${b.picks}</b><small>Stake ${fmt(b.stake)} • Odds ${b.odds} • Win ${fmt(b.potential_win)} • <span class="status-${b.status}">${b.status.toUpperCase()}</span> • ${new Date(b.created_at).toLocaleString()}</small></div>`).join('');
   }catch(e){ document.getElementById('betsList').innerHTML='<p style="color:#f5b301;font-size:13px">Could not load bets. Refresh page.</p>'; }
 }
+// --- TRANSACTIONS + INVOICE - NEW ---
+async function loadTransactions(){
+  try{
+    let res = await fetch(API+'/api/transactions',{headers:{'Authorization':'Bearer '+token}});
+    if(!res.ok) throw new Error('fail');
+    allTxns = await res.json();
+    renderTransactions();
+  }catch(e){ document.getElementById('txnList').innerHTML='<p style="color:#737373;font-size:13px">No transactions yet. Deposit to see invoice here.</p>'; }
+}
+function setTxnFilter(btn,f){
+  document.querySelectorAll('.txn-tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); txnFilter=f; renderTransactions();
+}
+function renderTransactions(){
+  let list = allTxns.filter(t=> txnFilter==='all' || t.type===txnFilter);
+  if(!list.length){ document.getElementById('txnList').innerHTML='<p style="color:#737373;font-size:13px">No '+txnFilter+' transactions yet.</p>'; return; }
+  document.getElementById('txnList').innerHTML = list.slice(0,20).map(t=>{
+    let icon = t.type==='deposit' ? '💰' : '⚡';
+    let sign = t.type==='deposit' ? '+' : '-';
+    let color = t.type==='deposit' ? '#22c55e' : '#f5b301';
+    let inv = t.invoice_id || ('KB-INV-'+String(t.id).padStart(6,'0'));
+    return `<div class="txn" onclick="openInvoice('${inv}')">
+      <div class="txn-top"><b>${icon} ${t.type==='deposit'?'Deposit':'Withdraw'} • ${t.bank||'Paystack'}</b><span style="color:${color}">${sign}${fmt(t.amount)}</span></div>
+      <small><span class="txn-inv">${inv}</span> • ${t.account_name||''} ${t.account_number?('• '+t.account_number):''} • <span class="status-${t.status}">${t.status.toUpperCase()}</span></small>
+      <small>${new Date(t.created_at).toLocaleString()} • Tap to view Invoice →</small>
+    </div>`;
+  }).join('');
+}
+async function openInvoice(invoiceId){
+  document.getElementById('invoiceModal').classList.add('open');
+  document.getElementById('invoiceBox').innerHTML='<p style="text-align:center;color:#666">Loading invoice...</p>';
+  try{
+    let res = await fetch(API+'/api/invoice/'+invoiceId,{headers:{'Authorization':'Bearer '+token}});
+    let t = await res.json();
+    if(!res.ok) throw new Error(t.error||'Not found');
+    currentInvoice = t;
+    let isDep = t.type==='deposit';
+    document.getElementById('invoiceBox').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Kudi<span>Ball</span></h2><span style="background:#22c55e;color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800">${t.status.toUpperCase()}</span>
+      </div>
+      <small>Ball Don Enter, Kudi Don Enter! ⚽💰<br>support@kudiball.net.ng</small>
+      <hr style="margin:12px 0;border:none;border-top:1px solid #eee">
+      <div class="inv-row"><span>Invoice No</span><b>${t.invoice_id||('KB-INV-'+String(t.id).padStart(6,'0'))}</b></div>
+      <div class="inv-row"><span>Date</span><b>${new Date(t.created_at).toLocaleString()}</b></div>
+      <div class="inv-row"><span>Customer</span><b>${t.name||currentUserName}</b></div>
+      <div class="inv-row"><span>Phone</span><b>${t.phone||currentUserPhone}</b></div>
+      <div class="inv-row"><span>Type</span><b>${isDep?'Deposit':'Withdraw'}</b></div>
+      <div class="inv-row"><span>Method</span><b>${isDep?'Paystack - Card / Opay / Bank':(t.bank||'Bank Transfer')}</b></div>
+      ${!isDep?`<div class="inv-row"><span>Bank</span><b>${t.bank||'-'}</b></div><div class="inv-row"><span>Account Name</span><b>${t.account_name||'-'}</b></div><div class="inv-row"><span>Account No</span><b>${t.account_number||'-'}</b></div>`:''}
+      ${t.reference?`<div class="inv-row"><span>Reference</span><b>${t.reference}</b></div>`:''}
+      <div class="inv-total"><span>Total ${isDep?'Paid':'Withdrawn'}</span><span>${fmt(t.amount)}</span></div>
+      <p style="text-align:center;color:#888;font-size:11px;margin-top:8px">Thank you for using KudiBall. 18+ Only. Play Responsibly.</p>`;
+  }catch(e){ document.getElementById('invoiceBox').innerHTML='<p style="text-align:center;color:#c00">'+e.message+'</p>'; }
+}
+function closeInvoice(){ document.getElementById('invoiceModal').classList.remove('open'); }
+document.getElementById('invoiceModal').addEventListener('click', function(e){ if(e.target===this) closeInvoice(); });
+function invoiceText(){
+  if(!currentInvoice) return 'KudiBall Invoice';
+  let t=currentInvoice;
+  return `KUDIBALL INVOICE 🧾\nInvoice: ${t.invoice_id}\nName: ${t.name||currentUserName}\nPhone: ${t.phone||currentUserPhone}\nType: ${t.type}\nAmount: ${fmt(t.amount)}\nStatus: ${t.status}\nDate: ${new Date(t.created_at).toLocaleString()}\n${t.bank?('Bank: '+t.bank+'\n'):''}${t.account_name?('Account Name: '+t.account_name+'\n'):''}${t.account_number?('Account No: '+t.account_number+'\n'):''}Thank you for using KudiBall!`;
+}
+function shareInvoice(){
+  let txt=invoiceText();
+  if(navigator.share){ navigator.share({text:txt}); }
+  else { navigator.clipboard.writeText(txt); alert('Invoice copied!'); }
+}
+function downloadInvoice(){ window.print(); }
 function goDeposit(){ window.location.href='dashboard.html'; }
 function goWithdraw(){ window.location.href='dashboard.html'; }
 function support(){ alert('KudiBall Support:\n\nWhatsApp: +234 800 000 0000\nEmail: support@kudiball.net.ng\n\nWe go reply within 5 mins.'); }
 function shareApp(){ let t='Join KudiBall — Ball Don Enter, Kudi Don Enter! ⚽💰 Create free account: https://kudiball.net.ng'; if(navigator.share){ navigator.share({text:t}); } else { navigator.clipboard.writeText(t); alert('Link copied! Share am with your friends.'); } }
 function logout(){ localStorage.removeItem('kudiball_token'); localStorage.removeItem('kudiball_user'); window.location.href='login.html'; }
-loadMe(); loadBets();
+loadMe(); loadBets(); loadTransactions();
 </script>
 </body>
 </html>
