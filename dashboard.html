@@ -119,7 +119,6 @@
 </style>
  <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
-<script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
 <body>
 <div class="container">
@@ -136,8 +135,6 @@
     <button class="btn-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
     <div class="bonus-pill">🎁 Bonus: <b id="bonus">₦200</b></div>
   </div>
-
-  <!-- SEARCH -->
   <div class="search-wrap">
     <span class="search-icon">🔍</span>
     <input id="searchInput" type="text" placeholder="Search league or team... e.g. EPL, Arsenal, LaLiga" oninput="onSearchInput(this.value)">
@@ -153,7 +150,6 @@
     <button data-league="UCL" onclick="setSearch('UCL')">UCL</button>
     <button data-league="NPFL" onclick="setSearch('NPFL')">NPFL</button>
   </div>
-
   <div class="section fade-up">
     <h2>Today's Matches ⚽</h2>
     <p>Pick your odds. Real matches from KudiBall backend.</p>
@@ -216,7 +212,6 @@
 const API = 'https://kudiball.onrender.com';
 const token = localStorage.getItem('kudiball_token');
 if(!token){ window.location.href='login.html'; }
-const PAYSTACK_PUBLIC_KEY = 'pk_test_5a2389c305f35bd971a67f293454fbef4fd53c45';
 let matches = [];
 let selected = [];
 let currentFilter = 'all';
@@ -245,7 +240,6 @@ async function loadMatches(){
   try{ let res = await fetch(API+'/api/matches'); matches = await res.json(); renderMatches(); }
   catch(e){ document.getElementById('matchesList').innerHTML='<p style="text-align:center;color:#f5b301">Network error. Refresh page.</p>'; }
 }
-// --- SEARCH ---
 function onSearchInput(val){
   searchQuery = val.trim().toLowerCase();
   document.getElementById('searchClear').classList.toggle('show', !!val);
@@ -261,23 +255,13 @@ function renderMatches(){
   let list = matches.filter(m=>{
     if(currentFilter==='live' && !m.is_live) return false;
     if(currentFilter==='upcoming' && m.is_live) return false;
-    if(searchQuery){
-      let hay = (m.league+' '+m.home+' '+m.away).toLowerCase();
-      if(!hay.includes(searchQuery)) return false;
-    }
+    if(searchQuery){ let hay = (m.league+' '+m.home+' '+m.away).toLowerCase(); if(!hay.includes(searchQuery)) return false; }
     return true;
   });
   let countEl = document.getElementById('searchCount');
-  if(searchQuery){
-    countEl.style.display='block';
-    countEl.innerHTML = `Showing <b>${list.length}</b> result(s) for "<b>${searchQuery}</b>" — <a href="#" onclick="clearSearch();return false;" style="color:#f5b301;font-weight:800">Clear ✕</a>`;
-  } else { countEl.style.display='none'; }
-  if(!list.length){
-    document.getElementById('matchesList').innerHTML = searchQuery
-      ? `<p style="text-align:center;color:#a3a3a3;padding:20px">No matches for "<b style="color:#f5b301">${searchQuery}</b>".<br>Try EPL, LaLiga, Arsenal, Chelsea...</p>`
-      : '<p style="text-align:center;color:#a3a3a3">No matches for this filter.</p>';
-    return;
-  }
+  if(searchQuery){ countEl.style.display='block'; countEl.innerHTML = `Showing <b>${list.length}</b> result(s) for "<b>${searchQuery}</b>" — <a href="#" onclick="clearSearch();return false;" style="color:#f5b301;font-weight:800">Clear ✕</a>`; }
+  else { countEl.style.display='none'; }
+  if(!list.length){ document.getElementById('matchesList').innerHTML = searchQuery ? `<p style="text-align:center;color:#a3a3a3;padding:20px">No matches for "<b style="color:#f5b301">${searchQuery}</b>".<br>Try EPL, LaLiga, Arsenal...</p>` : '<p style="text-align:center;color:#a3a3a3">No matches for this filter.</p>'; return; }
   document.getElementById('matchesList').innerHTML = list.map(m=>`
     <div class="match">
       <div class="match-head"><span>${m.league}</span><b class="${m.is_live?'live':''}">${m.is_live?'● LIVE '+m.time:m.time}</b></div>
@@ -360,42 +344,35 @@ async function loadBets(){
 }
 function openModal(id){ document.getElementById(id).classList.add('open'); }
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-// --- PAYSTACK DEPOSIT - NEW ---
+// --- PAYSTACK DEPOSIT - REDIRECT VERSION, NO POPUP, NO CALLBACK ERROR ---
 async function doDeposit(){
   let amount=parseFloat(document.getElementById('depositAmount').value);
   if(!amount||amount<200){ alert('Min deposit ₦200'); return; }
   try{
     let res=await fetch(API+'/api/paystack/init',{method:'POST',headers:authHeaders(),body:JSON.stringify({amount})});
     let data=await res.json(); if(!res.ok) throw new Error(data.error||'Paystack fail');
+    localStorage.setItem('kudiball_pay_ref', data.reference);
+    localStorage.setItem('kudiball_pay_amount', amount);
     closeModal('depositModal');
     document.getElementById('depositAmount').value='';
-    let email = currentUserPhone ? currentUserPhone.replace(/^0/,'234')+'@kudiball.net.ng' : 'user@kudiball.net.ng';
-    let handler = PaystackPop.setup({
-      key: PAYSTACK_PUBLIC_KEY,
-      email: email,
-      amount: Math.round(amount*100),
-      ref: data.reference,
-      currency: 'NGN',
-      onClose: function(){ alert('You close payment. No money comot.'); },
-      callback: async function(response){
-        try{
-          let v = await fetch(API+'/api/paystack/verify/'+response.reference,{headers:{'Authorization':'Bearer '+token}});
-          let vd = await v.json();
-          if(vd.ok){ alert('Deposit successful! '+fmt(vd.amount||amount)+' don enter wallet. 🎉'); }
-          else { alert('Payment done, verification still dey process. Refresh in 10 secs.'); }
-          loadMe();
-        }catch(e){ alert('Payment done. Refresh page to see balance.'); loadMe(); }
-      }
-    });
-    handler.openIframe();
+    window.location.href = data.authorization_url;
   }catch(e){ alert(e.message); }
 }
-// Auto-verify if user come back from Paystack page (callback_url)
 (function checkPaystackReturn(){
   let params = new URLSearchParams(window.location.search);
-  if(params.get('paystack')==='success' && params.get('reference')){
-    fetch(API+'/api/paystack/verify/'+params.get('reference'),{headers:{'Authorization':'Bearer '+token}})
-      .then(r=>r.json()).then(d=>{ if(d.ok){ alert('Deposit successful! '+fmt(d.amount)+' don enter.'); loadMe(); } });
+  let savedRef = localStorage.getItem('kudiball_pay_ref');
+  let ref = params.get('reference') || params.get('trxref') || savedRef;
+  if(ref && (params.get('paystack')==='success' || params.get('reference') || params.get('trxref'))){
+    fetch(API+'/api/paystack/verify/'+ref,{headers:{'Authorization':'Bearer '+token}})
+      .then(r=>r.json()).then(d=>{
+        if(d.ok){
+          alert('Deposit successful! '+fmt(d.amount)+' don enter wallet. 🎉');
+          localStorage.removeItem('kudiball_pay_ref');
+          localStorage.removeItem('kudiball_pay_amount');
+          window.history.replaceState({},'', 'dashboard.html');
+          loadMe();
+        }
+      }).catch(()=>{});
   }
 })();
 async function doWithdraw(){
