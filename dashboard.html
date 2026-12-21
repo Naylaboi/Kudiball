@@ -24,21 +24,16 @@
   .logo span:first-child{color:#22c55e}
   .logo span:last-child{color:#f5b301}
   .logout{font-size:12px;color:#a3a3a3;cursor:pointer}
+  .header-balance{background:#f5b301;color:#000;padding:7px 12px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer}
   .welcome{margin-top:16px}
   .welcome small{color:#a3a3a3;font-size:12px}
   .welcome h1{font-size:24px;margin-top:4px}
-  .wallet-card{background:linear-gradient(135deg,#22c55e,#f5b301);border-radius:24px;padding:20px;color:#000;margin-top:14px;position:relative;overflow:hidden;animation:popIn .5s ease both}
-  .wallet-card::after{content:"⚽";position:absolute;right:8px;bottom:-18px;font-size:80px;opacity:.15;transform:rotate(-15deg)}
-  .wallet-card small{font-size:12px;font-weight:800;opacity:.8}
-  .wallet-card h2{font-size:34px;margin:4px 0}
-  .wallet-row{display:flex;gap:10px;margin-top:4px}
-  .wallet-row div{background:rgba(0,0,0,.85);color:#fff;border-radius:12px;padding:10px;flex:1;text-align:center}
-  .wallet-row small{display:block;color:#a3a3a3;font-size:11px}
-  .wallet-row b{color:#f5b301;font-size:14px}
-  .wallet-btns{display:flex;gap:10px;margin-top:14px;position:relative;z-index:2}
-  .wallet-btns button{flex:1;padding:13px;border-radius:999px;border:none;font-weight:900;font-size:14px;cursor:pointer}
-  .btn-deposit{background:#000;color:#fff}
+  .action-row{display:flex;gap:10px;margin-top:14px}
+  .action-row button{flex:1;padding:13px;border-radius:999px;border:none;font-weight:900;font-size:14px;cursor:pointer}
+  .btn-deposit{background:#22c55e;color:#000}
   .btn-withdraw{background:#fff;color:#000}
+  .bonus-pill{flex:1;background:#161616;border:1px solid #f5b301;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .bonus-pill b{color:#f5b301;margin-left:4px}
   .section{margin-top:22px}
   .section h2{font-size:18px}
   .section p{color:#a3a3a3;font-size:12px;margin-bottom:10px}
@@ -57,7 +52,7 @@
   .odd b{font-size:15px;color:#fff}
   .odd.selected{background:#22c55e;border-color:#22c55e}
   .odd.selected small,.odd.selected b{color:#000}
-  .betslip{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:448px;background:#161616;border:2px solid #f5b301;border-radius:20px;padding:14px;z-index:60;display:none}
+  .betslip{background:#161616;border:2px solid #f5b301;border-radius:20px;padding:14px;margin-top:14px;display:none}
   .betslip h3{font-size:15px}
   .betslip small{color:#a3a3a3;font-size:12px}
   .betslip input{width:100%;padding:12px;border-radius:12px;border:1px solid #333;background:#0a0a0a;color:#fff;margin-top:10px;font-size:15px}
@@ -87,22 +82,18 @@
 <div class="container">
   <header><div class="header-in">
     <div class="logo"><span>Kudi</span><span>Ball</span></div>
-    <div class="logout" onclick="logout()">Logout →</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="header-balance" onclick="openModal('depositModal')">₦<span id="headerBalance">0.00</span> +</div>
+      <div class="logout" onclick="logout()">Logout →</div>
+    </div>
   </div></header>
 
   <div class="welcome fade-up"><small id="welcomeSub">Welcome back</small><h1 id="welcomeName">Oga, <span class="shine">ready to win?</span></h1></div>
 
-  <div class="wallet-card float">
-    <small>TOTAL BALANCE</small>
-    <h2 id="balance">₦0.00</h2>
-    <div class="wallet-row">
-      <div><small>Bonus</small><b id="bonus">₦200</b></div>
-      <div><small>Pending Bets</small><b id="pendingCount">0</b></div>
-    </div>
-    <div class="wallet-btns">
-      <button class="btn-deposit" onclick="openModal('depositModal')">+ Deposit</button>
-      <button class="btn-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
-    </div>
+  <div class="action-row">
+    <button class="btn-deposit" onclick="openModal('depositModal')">+ Deposit</button>
+    <button class="btn-withdraw" onclick="openModal('withdrawModal')">Withdraw</button>
+    <div class="bonus-pill">🎁 Bonus: <b id="bonus">₦200</b></div>
   </div>
 
   <div class="section fade-up">
@@ -114,6 +105,17 @@
       <div class="tab" onclick="filterTab(this,'upcoming')">Upcoming</div>
     </div>
     <div id="matchesList" style="margin-top:14px"><p style="text-align:center;padding:20px">Loading matches... Please wait, server dey wake up</p></div>
+
+    <!-- BETSLIP — AS E DEY BEFORE, AFTER MATCHES, NO FLOAT -->
+    <div class="betslip" id="betslip">
+      <span class="clear" onclick="clearBets()">Clear ×</span>
+      <h3>Bet Slip (<span id="slipCount">0</span>)</h3>
+      <small id="slipPicks">No picks yet</small>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>Total Odds:</span><b id="slipOdds" style="color:#f5b301">1.00</b></div>
+      <input type="number" id="stakeInput" placeholder="Enter stake — Min ₦100" min="100" oninput="updateWin()">
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>Potential Win:</span><b id="potentialWin" style="color:#22c55e">₦0</b></div>
+      <button onclick="placeBet()">PLACE BET →</button>
+    </div>
   </div>
 
   <div class="section fade-up">
@@ -121,17 +123,6 @@
     <p>Your real bets from backend.</p>
     <div id="myBetsList"><p style="color:#737373;font-size:13px">No bets yet. Pick odds above to place your first bet.</p></div>
   </div>
-</div>
-
-<!-- BETSLIP -->
-<div class="betslip" id="betslip">
-  <span class="clear" onclick="clearBets()">Clear ×</span>
-  <h3>Bet Slip (<span id="slipCount">0</span>)</h3>
-  <small id="slipPicks">No picks yet</small>
-  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>Total Odds:</span><b id="slipOdds" style="color:#f5b301">1.00</b></div>
-  <input type="number" id="stakeInput" placeholder="Enter stake — Min ₦100" min="100" oninput="updateWin()">
-  <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px"><span>Potential Win:</span><b id="potentialWin" style="color:#22c55e">₦0</b></div>
-  <button onclick="placeBet()">PLACE BET →</button>
 </div>
 
 <!-- DEPOSIT MODAL -->
@@ -165,10 +156,8 @@ if(!token){ window.location.href='login.html'; }
 let matches = [];
 let selected = [];
 let currentFilter = 'all';
-
 function authHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token}; }
 function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
-
 async function loadMe(){
   try{
     let res = await fetch(API+'/api/me',{headers:{'Authorization':'Bearer '+token}});
@@ -176,7 +165,7 @@ async function loadMe(){
     let data = await res.json();
     document.getElementById('welcomeName').innerHTML = 'Hello, '+data.user.name.split(' ')[0]+' <span class="shine">ready to win?</span>';
     document.getElementById('welcomeSub').innerText = data.user.phone+' • KudiBall Member';
-    document.getElementById('balance').innerText = fmt(data.wallet.balance);
+    document.getElementById('headerBalance').innerText = Number(data.wallet.balance).toLocaleString('en-NG',{minimumFractionDigits:2});
     document.getElementById('bonus').innerText = fmt(data.wallet.bonus);
   }catch(e){ localStorage.removeItem('kudiball_token'); window.location.href='login.html'; }
 }
@@ -202,7 +191,7 @@ function renderMatches(){
       <div class="odds">
         <div class="odd ${isSel(m.id,'1')?'selected':''}" onclick="togglePick(${m.id},'1',${m.odd1},'${m.home} Win')"><small>1 • ${m.home}</small><b>${m.odd1}</b></div>
         <div class="odd ${isSel(m.id,'X')?'selected':''}" onclick="togglePick(${m.id},'X',${m.oddx},'Draw')"><small>X • Draw</small><b>${m.oddx}</b></div>
-        <div class="odd ${isSel(m.id,'2')?'selected':''}" onclick="togglePick(${m.id},'2',${m.odd2},'${m.away} Win')"><small>2 • ${m.away}</small><b>${m.odd2}</b></div>
+        <div class="odd ${isSel(m.id,'2')?'selected':''}" onclick="togglePick(${m.id},'2',${m.odd2},'${m.away} Win')"><small>2 • ${m.away}</small><b>${m.oddx}</b></div>
       </div>
     </div>`).join('');
 }
@@ -247,7 +236,6 @@ async function loadBets(){
   try{
     let res = await fetch(API+'/api/bets',{headers:{'Authorization':'Bearer '+token}});
     let bets = await res.json();
-    document.getElementById('pendingCount').innerText = bets.filter(b=>b.status==='pending').length;
     if(!bets.length) return;
     document.getElementById('myBetsList').innerHTML = bets.slice(0,5).map(b=>`
       <div class="mybet"><b>${b.picks}</b><small>Stake ${fmt(b.stake)} • Odds ${b.odds} • Win ${fmt(b.potential_win)} • <span class="status-${b.status}">${b.status.toUpperCase()}</span> • ${new Date(b.created_at).toLocaleDateString()}</small></div>`).join('');
