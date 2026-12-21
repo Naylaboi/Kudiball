@@ -22,6 +22,10 @@ const ODDS_API_KEY = process.env.ODDS_API_KEY || 'bd44d00b0ac71755a270bc41ae146d
 const ODDS_SPORTS = ['soccer_epl','soccer_spain_la_liga','soccer_italy_serie_a','soccer_germany_bundesliga','soccer_france_ligue_one','soccer_uefa_champs_league'];
 const LEAGUE_NAMES = {'soccer_epl':'EPL','soccer_spain_la_liga':'LaLiga','soccer_italy_serie_a':'Serie A','soccer_germany_bundesliga':'Bundesliga','soccer_france_ligue_one':'Ligue 1','soccer_uefa_champs_league':'UCL'};
 
+// --- BANKS + INVOICE - NEW ---
+const BANK_CODES = {'Opay':'999992','PalmPay':'999991','Moniepoint':'505382','GTBank':'058','Access Bank':'044','First Bank':'011','UBA':'033'};
+function makeInvoiceId(){ return 'KB-INV-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-6); }
+
 async function initDB(){
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, name VARCHAR(100) NOT NULL, phone VARCHAR(20) UNIQUE NOT NULL, password VARCHAR(200) NOT NULL, created_at TIMESTAMP DEFAULT NOW());
@@ -35,6 +39,11 @@ async function initDB(){
   await pool.query(`ALTER TABLE matches ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW()`);
   await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS reference VARCHAR(100)`);
   await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS email VARCHAR(200)`);
+  // Invoice + Account Check - NEW, safe
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS account_name VARCHAR(200)`);
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS bank VARCHAR(50)`);
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS account_number VARCHAR(20)`);
+  await pool.query(`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS invoice_id VARCHAR(50)`);
   const c = await pool.query(`SELECT COUNT(*) FROM matches`);
   if(parseInt(c.rows[0].count)===0){
     await pool.query(`INSERT INTO matches (league,home,away,time,is_live,odd1,oddx,odd2) VALUES ('EPL','Arsenal','Chelsea','Today 5:30 PM',false,2.10,3.40,3.10),('EPL','Man City','Liverpool','LIVE 67''',true,1.85,3.80,4.20),('LaLiga','Real Madrid','Barcelona','Tomorrow 7:00 PM',false,2.30,3.30,2.90),('NPFL','Enyimba','Kano Pillars','Today 4:00 PM',false,1.95,3.10,3.60)`);
@@ -131,7 +140,31 @@ app.get('/api/bets', auth, async (req,res)=>{
   res.json(b.rows);
 });
 
-// --- PAYSTACK INIT - FIXED CALLBACK_URL ---
+// --- ACCOUNT CHECK + TRANSACTIONS + INVOICE - NEW ---
+app.post('/api/paystack/resolve-account', auth, async (req,res)=>{
+  const {account, bank} = req.body;
+  if(!account || String(account).length!==10) return res.status(400).json({error:'Account must be 10 digits'});
+  let code = BANK_CODES[bank];
+  if(!code) return res.status(400).json({error:'Select bank'});
+  if(!PAYSTACK_SECRET) return res.status(500).json({error:'Paystack secret never set'});
+  try{
+    let r = await fetch(`https://api.paystack.co/bank/resolve?account_number=${account}&bank_code=${code}`,{headers:{'Authorization':'Bearer '+PAYSTACK_SECRET}});
+    let data = await r.json();
+    if(!data.status) return res.status(400).json({error:'Account not found. Check number + bank.'});
+    res.json({ok:true, account_name:data.data.account_name, account_number:data.data.account_number, bank});
+  }catch(e){ res.status(500).json({error:e.message}); }
+});
+app.get('/api/transactions', auth, async (req,res)=>{
+  const t = await pool.query(`SELECT * FROM transactions WHERE user_id=$1 ORDER BY id DESC LIMIT 50`,[req.user.id]);
+  res.json(t.rows);
+});
+app.get('/api/invoice/:id', auth, async (req,res)=>{
+  const t = await pool.query(`SELECT t.*, u.name, u.phone FROM transactions t JOIN users u ON u.id=t.user_id WHERE t.invoice_id=$1 AND t.user_id=$2`,[req.params.id, req.user.id]);
+  if(!t.rows.length) return res.status(404).json({error:'Invoice not found'});
+  res.json(t.rows[0]);
+});
+
+// --- PAYSTACK INIT - FIXED CALLBACK_URL + INVOICE ---
 app.post('/api/paystack/init', auth, async (req,res)=>{
   const {amount, email} = req.body;
   if(!amount || amount < 200) return res.status(400).json({error:'Min deposit ₦200'});
@@ -140,7 +173,8 @@ app.post('/api/paystack/init', auth, async (req,res)=>{
     const u = await pool.query(`SELECT * FROM users WHERE id=$1`,[req.user.id]);
     const userEmail = email || (u.rows[0].phone.replace(/^0/,'234') + '@kudiball.net.ng');
     const reference = 'KB-' + req.user.id + '-' + Date.now();
-    await pool.query(`INSERT INTO transactions (user_id,type,amount,status,reference,email) VALUES ($1,'deposit',$2,'pending',$3,$4)`,[req.user.id, amount, reference, userEmail]);
+    const invoiceId = makeInvoiceId();
+    await pool.query(`INSERT INTO transactions (user_id,type,amount,status,reference,email,invoice_id,bank) VALUES ($1,'deposit',$2,'pending',$3,$4,$5,'Paystack')`,[req.user.id, amount, reference, userEmail, invoiceId]);
     const r = await fetch('https://api.paystack.co/transaction/initialize',{
       method:'POST',
       headers:{'Authorization':'Bearer '+PAYSTACK_SECRET,'Content-Type':'application/json'},
@@ -148,7 +182,7 @@ app.post('/api/paystack/init', auth, async (req,res)=>{
     });
     const data = await r.json();
     if(!data.status) return res.status(400).json({error:data.message||'Paystack init fail'});
-    res.json({ok:true, authorization_url:data.data.authorization_url, reference, publicKey:PAYSTACK_PUBLIC});
+    res.json({ok:true, authorization_url:data.data.authorization_url, reference, invoice_id:invoiceId, publicKey:PAYSTACK_PUBLIC});
   }catch(e){ res.status(500).json({error:e.message}); }
 });
 app.get('/api/paystack/verify/:reference', auth, async (req,res)=>{
@@ -160,11 +194,11 @@ app.get('/api/paystack/verify/:reference', auth, async (req,res)=>{
     if(!data.status || data.data.status !== 'success') return res.json({ok:false, status:data.data?.status||'failed'});
     const t = await pool.query(`SELECT * FROM transactions WHERE reference=$1`,[reference]);
     if(!t.rows.length) return res.status(404).json({error:'Transaction not found'});
-    if(t.rows[0].status === 'completed') return res.json({ok:true, already:true, amount:t.rows[0].amount});
+    if(t.rows[0].status === 'completed') return res.json({ok:true, already:true, amount:t.rows[0].amount, invoice_id:t.rows[0].invoice_id});
     const amount = data.data.amount / 100;
     await pool.query(`UPDATE wallets SET balance = balance + $1 WHERE user_id=$2`,[amount, t.rows[0].user_id]);
-    await pool.query(`UPDATE transactions SET status='completed' WHERE reference=$1`,[reference]);
-    res.json({ok:true, amount});
+    await pool.query(`UPDATE transactions SET status='completed', invoice_id=COALESCE(invoice_id,$1) WHERE reference=$2`,[t.rows[0].invoice_id || makeInvoiceId(), reference]);
+    res.json({ok:true, amount, invoice_id:t.rows[0].invoice_id});
   }catch(e){ res.status(500).json({error:e.message}); }
 });
 app.post('/api/paystack/webhook', async (req,res)=>{
@@ -178,7 +212,7 @@ app.post('/api/paystack/webhook', async (req,res)=>{
       if(t.rows.length && t.rows[0].status !== 'completed'){
         const amount = event.data.amount / 100;
         await pool.query(`UPDATE wallets SET balance = balance + $1 WHERE user_id=$2`,[amount, t.rows[0].user_id]);
-        await pool.query(`UPDATE transactions SET status='completed' WHERE reference=$1`,[reference]);
+        await pool.query(`UPDATE transactions SET status='completed', invoice_id=COALESCE(invoice_id,$1) WHERE reference=$2`,[t.rows[0].invoice_id || makeInvoiceId(), reference]);
       }
     }
     res.sendStatus(200);
@@ -188,17 +222,21 @@ app.post('/api/deposit', auth, async (req,res)=>{
   const {amount} = req.body;
   if(amount < 200) return res.status(400).json({error:'Min deposit ₦200'});
   await pool.query(`UPDATE wallets SET balance = balance + $1 WHERE user_id=$2`,[amount, req.user.id]);
-  await pool.query(`INSERT INTO transactions (user_id,type,amount,status) VALUES ($1,'deposit',$2,'completed')`,[req.user.id, amount]);
+  await pool.query(`INSERT INTO transactions (user_id,type,amount,status,invoice_id,bank) VALUES ($1,'deposit',$2,'completed',$3,'Paystack')`,[req.user.id, amount, makeInvoiceId()]);
   res.json({ok:true});
 });
+// --- WITHDRAW - NOW WITH ACCOUNT CHECK + INVOICE ---
 app.post('/api/withdraw', auth, async (req,res)=>{
-  const {amount, account, bank} = req.body;
+  const {amount, account, bank, account_name} = req.body;
   if(amount < 500) return res.status(400).json({error:'Min withdraw ₦500'});
+  if(!account || String(account).length!==10) return res.status(400).json({error:'Account must be 10 digits'});
+  if(!account_name) return res.status(400).json({error:'Verify account name first — type account, wait for name to show.'});
   const w = await pool.query(`SELECT * FROM wallets WHERE user_id=$1`,[req.user.id]);
   if(parseFloat(w.rows[0].balance) < amount) return res.status(400).json({error:'Balance no reach'});
+  const invoiceId = makeInvoiceId();
   await pool.query(`UPDATE wallets SET balance = balance - $1 WHERE user_id=$2`,[amount, req.user.id]);
-  await pool.query(`INSERT INTO transactions (user_id,type,amount,status) VALUES ($1,'withdraw',$2,'pending')`,[req.user.id, amount]);
-  res.json({ok:true, message:'Withdraw pending, go enter in 2 mins to 1 hour'});
+  await pool.query(`INSERT INTO transactions (user_id,type,amount,status,reference,account_name,bank,account_number,invoice_id) VALUES ($1,'withdraw',$2,'pending',$3,$4,$5,$6,$7)`,[req.user.id, amount, 'WD-'+Date.now(), account_name, bank, account, invoiceId]);
+  res.json({ok:true, invoice_id:invoiceId, account_name, message:'Withdraw pending, go enter in 2 mins to 1 hour'});
 });
 app.get('/', (req,res)=>res.send('KudiBall API is running ⚽'));
 const PORT = process.env.PORT || 5000;
