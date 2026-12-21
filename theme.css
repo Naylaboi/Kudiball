@@ -1,0 +1,277 @@
+/* KudiBall premium theme — loads AFTER each page's own <style>, so your HTML stays untouched.
+   Brand colours kept: green #22c55e + gold #f5b301. */
+
+:root{
+  --bg:#070a08; --surface:#0e1411; --surface-2:#151d19;
+  --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.15);
+  --green:#22c55e; --green-ink:#04130a; --gold:#f5b301;
+  --text:#f3f6f4; --muted:#8fa096; --danger:#fb7185;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+
+/* ---------- Base ---------- */
+*{font-family:var(--font)}
+body{
+  background:radial-gradient(120% 55% at 50% -8%,rgba(34,197,94,.11),transparent 62%),var(--bg);
+  background-attachment:fixed;
+  color:var(--text);line-height:1.45;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+::selection{background:rgba(34,197,94,.35)}
+
+/* numbers should line up */
+.odd b,.stat b,.wallet-grid b,.header-balance,.slip-balance,.slip-row b,.slip-item-top span,
+.ticket-meta b,.cashout-row b,.score,.slip-odds,.step-num{font-variant-numeric:tabular-nums}
+
+/* calmer weights (900 everywhere reads cheap) */
+.badge,.tab,.header-balance,.cta-btn,.cta-btn2,.login-btn,.join-btn,.signup-link,.login-link,
+.logout-btn,.cashout-btn,.btn-deposit,.btn-withdraw,.step-num,.slip-count,.slip-mode,.slip-badge,
+.slip-actions button,.modal-box button,.teams,.avatar,.slip-tab,.filter,.status-pending,.status-won,.status-lost,
+.profile-card .id{font-weight:700}
+.logo{font-weight:800;letter-spacing:-.03em}
+
+/* ---------- Header ---------- */
+header{
+  margin:0 -16px;padding:13px 16px;
+  background:rgba(7,10,8,.82);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+header::after{
+  content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;
+}
+.header-balance{
+  background:rgba(245,179,1,.1);color:var(--gold);
+  border:1px solid rgba(245,179,1,.4);padding:7px 13px;
+}
+.logout,.back{color:var(--muted);transition:color .15s}
+.logout:hover,.back:hover{color:var(--text)}
+
+/* ---------- Hero / profile cards ---------- */
+.hero-card,.profile-card{
+  background:linear-gradient(165deg,#112a1c 0%,#0d1511 64%);
+  color:var(--text);border:1px solid var(--line-strong);border-radius:20px;
+  animation:none;
+}
+.hero-card::after,.profile-card::after{content:none}
+.hero-card.float{animation:none}
+.hero-card h1{font-size:32px;line-height:1.08;letter-spacing:-.03em}
+.hero-card p,.profile-card p{color:var(--muted);font-weight:400;opacity:1}
+.badge{
+  background:rgba(245,179,1,.12);color:var(--gold);
+  border:1px solid rgba(245,179,1,.3);
+}
+.shine{
+  background:none;animation:none;
+  -webkit-background-clip:border-box;-webkit-text-fill-color:var(--gold);color:var(--gold);
+}
+html[data-page="index"] .hero-card{text-align:left}
+html[data-page="index"] .hero-card h1{font-size:34px}
+.avatar{background:rgba(34,197,94,.14);color:var(--green);border:1px solid rgba(34,197,94,.4)}
+.profile-card .id{background:var(--bg);color:var(--gold);border:1px solid rgba(245,179,1,.3)}
+
+/* ---------- Buttons ---------- */
+.cta-btn,.join-btn,.btn-deposit{
+  background:var(--green);color:var(--green-ink);
+  border-radius:12px;animation:none;
+  box-shadow:0 8px 22px -10px rgba(34,197,94,.7);
+  transition:transform .12s,filter .15s;
+}
+.cta-btn:active,.join-btn:active,.btn-deposit:active{transform:scale(.98)}
+.cta-btn:hover,.join-btn:hover{filter:brightness(1.06)}
+.cta-btn:disabled{opacity:.55;box-shadow:none}
+.cta-btn2,.btn-withdraw,.signup-link,.login-link,.logout-btn{
+  background:transparent;color:var(--text);
+  border:1px solid var(--line-strong);border-radius:12px;
+  transition:background .15s,border-color .15s;
+}
+.cta-btn2:hover,.btn-withdraw:hover,.signup-link:hover,.login-link:hover,.logout-btn:hover{
+  background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.28);
+}
+.login-btn{background:var(--green);color:var(--green-ink);border-radius:10px;padding:9px 18px}
+.cta-sub{color:var(--muted);opacity:1}
+.btn-deposit,.btn-withdraw{border-radius:12px}
+
+/* ---------- Cards ---------- */
+.stat,.feature,.winner,details,.match,.mybet,.menu-item,.wallet-grid div,.form,.info,
+.trust div,.bonus-pill,.step{
+  background:var(--surface);border:1px solid var(--line);animation:none;
+}
+.form,.match,.feature,.menu-item,.info,details,.winner,.mybet{border-radius:16px}
+.stat,.step,.trust div,.wallet-grid div{border-radius:14px}
+.bonus-pill{border-radius:12px;border-color:rgba(245,179,1,.3);background:rgba(245,179,1,.06)}
+.menu-item{transition:border-color .15s,background .15s}
+.menu-item:hover,.feature:hover{border-color:var(--line-strong)}
+.menu-item:active,.feature:active{border-color:var(--green)}
+.feature-icon{background:var(--surface-2);border:1px solid var(--line);border-radius:12px}
+.stat b{color:var(--text)}
+.stat small,.step small,.trust small,.feature small,.winner small{color:var(--muted)}
+.winner b{color:var(--text)}
+.step-num{background:rgba(245,179,1,.12);color:var(--gold);border:1px solid rgba(245,179,1,.3)}
+.trust b{color:var(--text)}
+.section > p,.section p{color:var(--muted)}
+.section h2{font-size:18px}
+.wallet-grid b{color:var(--text)}
+.wallet-grid b.green{color:var(--green)}
+
+details summary{display:flex;justify-content:space-between;align-items:center;list-style:none;font-weight:600}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--gold);font-size:20px;line-height:1}
+details[open] summary::after{content:"\2013"}
+details[open]{border-color:var(--line-strong)}
+
+.slider{border:1px solid var(--line-strong);border-radius:18px;animation:none}
+.slider-label{
+  background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  color:var(--text);border:1px solid rgba(245,179,1,.35);font-weight:600;
+}
+.dots{color:var(--muted)}
+.gallery img{border:1px solid var(--line);border-radius:16px}
+.gallery img:first-child{border:1px solid var(--line-strong)}
+footer{color:var(--muted)}
+
+/* ---------- Forms ---------- */
+.form label{color:var(--muted);font-weight:500}
+.form input,.modal-box input,.modal-box select{
+  background:var(--bg);color:var(--text);
+  border:1px solid var(--line-strong);border-radius:12px;
+  transition:border-color .15s,box-shadow .15s;
+}
+.form input:focus,.modal-box input:focus,.modal-box select:focus{
+  border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18);outline:none;
+}
+.phone-prefix{background:var(--surface-2);border:1px solid var(--line-strong);border-radius:12px;color:var(--text)}
+.error{color:var(--danger)}
+.hint{color:var(--muted)}
+.check-row small a{color:var(--gold)}
+.info{border-color:rgba(34,197,94,.3)}
+
+/* ---------- Dashboard ---------- */
+.tab{background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600;transition:all .15s}
+.tab.active{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.match{transition:border-color .15s}
+.match-head{color:var(--muted)}
+.match-head b{color:var(--gold)}
+.live{color:var(--green)!important}
+.teams{font-size:16px;letter-spacing:-.01em}
+.score{color:var(--text);font-size:13px;font-weight:600}
+.odd{
+  background:var(--bg);border:1px solid var(--line);border-radius:12px;
+  transition:border-color .15s,background .15s,transform .1s;
+}
+.odd:hover{border-color:rgba(34,197,94,.55)}
+.odd:active{transform:scale(.97)}
+.odd small{color:var(--muted)}
+.odd b{font-weight:700}
+.odd.selected{background:var(--green);border-color:var(--green)}
+.odd.selected small,.odd.selected b{color:var(--green-ink)}
+.mybet b{font-weight:600}
+.mybet small{color:var(--muted)}
+.status-pending{color:var(--gold)}
+.status-won{color:var(--green)}
+.status-lost{color:var(--muted);opacity:1}
+
+/* bet slip: dark sheet instead of a white one */
+.slip-fab{
+  background:var(--green);color:var(--green-ink);border:3px solid var(--bg);
+  box-shadow:0 10px 28px -8px rgba(34,197,94,.6);
+}
+.slip-fab svg{width:26px;height:26px}
+.slip-badge{background:var(--bg);color:var(--gold);border-color:var(--gold)}
+.slip-modal,.modal{background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.slip-box{
+  background:var(--surface);color:var(--text);
+  border:1px solid var(--line-strong);border-bottom:0;border-radius:20px 20px 0 0;
+}
+.slip-top{background:var(--surface-2);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0}
+.slip-mode{background:rgba(34,197,94,.14);color:var(--green);border:1px solid rgba(34,197,94,.35)}
+.slip-balance{color:var(--gold)}
+.slip-tab{background:var(--bg);color:var(--muted);border:1px solid transparent}
+.slip-tab.active{background:var(--surface);color:var(--text);border:1px solid var(--line);border-bottom:none}
+.slip-item{border-bottom:1px solid var(--line)}
+.slip-item-main p{color:var(--text)}
+.slip-item-main small{color:var(--muted)}
+.slip-x{color:var(--muted)}
+.slip-boost{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.25)}
+.stake-input{background:var(--bg);color:var(--text);border:1px solid var(--line-strong);border-radius:10px}
+.stake-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.slip-actions{border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.slip-actions button{padding:15px;font-size:15px}
+.btn-book{background:var(--surface-2);color:var(--text)}
+.btn-place{background:var(--surface-2);color:var(--muted);border-left:1px solid var(--line)}
+.btn-place.enabled{background:var(--green);color:var(--green-ink)}
+
+/* deposit / withdraw sheets */
+.modal-box{
+  background:var(--surface);border:1px solid var(--line-strong);border-bottom:0;
+  border-radius:20px 20px 0 0;
+}
+.modal-box p{color:var(--muted)}
+.modal-box button{background:var(--green);color:var(--green-ink);border-radius:12px}
+.close{color:var(--muted)}
+
+/* ---------- Bets page ---------- */
+html[data-page="bets"] .modal-box{border:1px solid var(--line-strong);border-radius:20px}
+html[data-page="bets"] .tabs{
+  gap:0;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;
+}
+html[data-page="bets"] .tab{
+  background:transparent;border:0;border-radius:0;color:var(--muted);padding:14px;font-size:14px;
+}
+html[data-page="bets"] .tab.active{background:var(--surface-2);color:var(--text);box-shadow:inset 0 -2px 0 var(--gold)}
+.filters{background:var(--surface);border:1px solid var(--line);border-top:1px solid var(--line);border-radius:0 0 14px 14px}
+.filter,.filter.white{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;font-weight:600}
+.cashout-row span{color:var(--muted)}
+.cashout-row b{color:var(--gold)}
+.ticket{
+  background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;animation:none;
+}
+.ticket-top,.ticket-meta{color:var(--muted)}
+.ticket-top b,.ticket-meta b{color:var(--text)}
+.ticket-picks{font-weight:600}
+html[data-page="bets"] .status-pending{background:rgba(245,179,1,.14);color:var(--gold)}
+html[data-page="bets"] .status-won{background:rgba(34,197,94,.14);color:var(--green)}
+html[data-page="bets"] .status-lost{background:rgba(255,255,255,.07);color:var(--muted)}
+.cashout-btn{background:var(--gold);color:#1a1300;border-radius:10px}
+.empty{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px}
+.empty h3,.empty p{color:var(--muted)}
+.empty a{color:var(--green)}
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav{
+  background:rgba(9,13,11,.9);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+}
+.bottom-nav a{color:var(--muted);font-size:11px;font-weight:500;padding:10px 0 9px;position:relative;transition:color .15s}
+.bottom-nav a.active{color:var(--gold);font-weight:600}
+.bottom-nav a.active::before{
+  content:"";position:absolute;top:-1px;left:32%;right:32%;height:2px;background:var(--gold);border-radius:0 0 2px 2px;
+}
+.bottom-nav span{display:flex;justify-content:center;margin-bottom:3px}
+.bottom-nav span svg{width:22px;height:22px}
+
+/* ---------- Toasts (replace browser alert boxes) ---------- */
+#kb-toasts{
+  position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 64px);
+  z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 16px;pointer-events:none;
+}
+.kb-toast{
+  pointer-events:auto;width:100%;max-width:440px;
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line-strong);border-left:3px solid var(--gold);
+  border-radius:14px;padding:13px 16px;font-size:14px;line-height:1.5;white-space:pre-line;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.7);
+  animation:kbIn .25s ease both;cursor:pointer;
+}
+.kb-toast strong{display:block;font-weight:700;margin-bottom:2px}
+.kb-toast.out{animation:kbOut .2s ease both}
+@keyframes kbIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes kbOut{to{opacity:0;transform:translateY(-8px)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
