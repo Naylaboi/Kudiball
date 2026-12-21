@@ -112,6 +112,9 @@
   .modal-box p{color:#a3a3a3;font-size:12px;margin-bottom:14px}
   .modal-box input,.modal-box select{width:100%;padding:14px;border-radius:14px;border:1px solid #333;background:#0a0a0a;color:#fff;margin-bottom:10px;font-size:15px}
   .modal-box button{width:100%;padding:15px;border-radius:999px;border:none;background:linear-gradient(90deg,#22c55e,#f5b301);font-weight:900;font-size:15px;cursor:pointer}
+  .modal-box button:disabled{opacity:.5;cursor:not-allowed}
+  .account-ok{background:#0a3a1a;border:1px solid #22c55e;border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px;display:none}
+  .account-err{color:#fb7185;font-size:12px;margin-bottom:10px;display:none}
   .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:2px solid #f5b301;display:flex;z-index:70}
   .bottom-nav a{flex:1;text-align:center;padding:12px 0;font-size:12px;color:#a3a3a3}
   .bottom-nav a.active{color:#f5b301;font-weight:900}
@@ -197,11 +200,13 @@
 </div></div>
 <div class="modal" id="withdrawModal"><div class="modal-box">
   <span class="close" onclick="closeModal('withdrawModal')">✕</span>
-  <h3>Withdraw</h3><p>Min ₦500. Go enter your Opay / Bank in 2 mins to 1 hour.</p>
+  <h3>Withdraw</h3><p>Min ₦500. We go verify account name first, then money go enter in 2 mins to 1 hour.</p>
   <input type="number" id="withdrawAmount" placeholder="Amount — e.g. 5000" min="500">
-  <select id="withdrawBank"><option>Opay</option><option>PalmPay</option><option>Moniepoint</option><option>GTBank</option><option>Access Bank</option><option>First Bank</option><option>UBA</option></select>
-  <input type="text" id="withdrawAccount" placeholder="Account Number (10 digits)" maxlength="10">
-  <button onclick="doWithdraw()">REQUEST WITHDRAW →</button>
+  <select id="withdrawBank" onchange="resetAccountCheck()"><option>Opay</option><option>PalmPay</option><option>Moniepoint</option><option>GTBank</option><option>Access Bank</option><option>First Bank</option><option>UBA</option></select>
+  <input type="text" id="withdrawAccount" placeholder="Account Number (10 digits)" maxlength="10" inputmode="numeric" oninput="checkAccountName()">
+  <div class="account-ok" id="accountNameBox">✅ Account Name: <b id="accountNameText" style="color:#f5b301"></b></div>
+  <div class="account-err" id="accountError"></div>
+  <button id="withdrawBtn" onclick="doWithdraw()" disabled>VERIFY ACCOUNT FIRST →</button>
 </div></div>
 <div class="bottom-nav">
   <a href="dashboard.html" class="active"><span>⚽</span>Home</a>
@@ -218,6 +223,8 @@ let currentFilter = 'all';
 let searchQuery = '';
 let userBalance = 0;
 let currentUserPhone = '';
+let verifiedAccountName = '';
+let checkTimer = null;
 function authHeaders(){ return {'Content-Type':'application/json','Authorization':'Bearer '+token}; }
 function fmt(n){ return '₦'+Number(n||0).toLocaleString('en-NG',{minimumFractionDigits:2}); }
 async function loadMe(){
@@ -342,9 +349,12 @@ async function loadBets(){
       <div class="mybet"><b>${b.picks}</b><small>Stake ${fmt(b.stake)} • Odds ${b.odds} • Win ${fmt(b.potential_win)} • <span class="status-${b.status}">${b.status.toUpperCase()}</span> • ${new Date(b.created_at).toLocaleDateString()}</small></div>`).join('');
   }catch(e){}
 }
-function openModal(id){ document.getElementById(id).classList.add('open'); }
+function openModal(id){
+  document.getElementById(id).classList.add('open');
+  if(id==='withdrawModal'){ verifiedAccountName=''; document.getElementById('withdrawBtn').disabled=true; document.getElementById('withdrawBtn').innerText='VERIFY ACCOUNT FIRST →'; document.getElementById('accountNameBox').style.display='none'; document.getElementById('accountError').style.display='none'; }
+}
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-// --- PAYSTACK DEPOSIT - REDIRECT VERSION, NO POPUP, NO CALLBACK ERROR ---
+// --- PAYSTACK DEPOSIT - REDIRECT ---
 async function doDeposit(){
   let amount=parseFloat(document.getElementById('depositAmount').value);
   if(!amount||amount<200){ alert('Min deposit ₦200'); return; }
@@ -375,16 +385,46 @@ async function doDeposit(){
       }).catch(()=>{});
   }
 })();
+// --- ACCOUNT CHECK - NEW ---
+function checkAccountName(){
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(async ()=>{
+    let acc=document.getElementById('withdrawAccount').value.trim();
+    let bank=document.getElementById('withdrawBank').value;
+    let btn=document.getElementById('withdrawBtn');
+    let box=document.getElementById('accountNameBox');
+    let err=document.getElementById('accountError');
+    if(acc.length!==10){
+      verifiedAccountName=''; btn.disabled=true; btn.innerText='VERIFY ACCOUNT FIRST →';
+      box.style.display='none'; err.style.display='none'; return;
+    }
+    box.style.display='block'; err.style.display='none';
+    document.getElementById('accountNameText').innerText='Checking...';
+    try{
+      let res=await fetch(API+'/api/paystack/resolve-account',{method:'POST',headers:authHeaders(),body:JSON.stringify({account:acc, bank})});
+      let data=await res.json(); if(!res.ok) throw new Error(data.error||'Account not found');
+      verifiedAccountName=data.account_name;
+      document.getElementById('accountNameText').innerText=data.account_name;
+      btn.disabled=false; btn.innerText='REQUEST WITHDRAW →';
+    }catch(e){
+      verifiedAccountName=''; box.style.display='none';
+      err.style.display='block'; err.innerText='❌ '+e.message;
+      btn.disabled=true; btn.innerText='VERIFY ACCOUNT FIRST →';
+    }
+  }, 500);
+}
+function resetAccountCheck(){ document.getElementById('withdrawAccount').value=''; checkAccountName(); }
 async function doWithdraw(){
   let amount=parseFloat(document.getElementById('withdrawAmount').value);
   let acc=document.getElementById('withdrawAccount').value.trim();
   if(!amount||amount<500){ alert('Min withdraw ₦500'); return; }
   if(acc.length!==10){ alert('Enter correct 10-digit account number'); return; }
+  if(!verifiedAccountName){ alert('Verify account name first — type 10-digit account, wait for name to show.'); return; }
   try{
-    let res=await fetch(API+'/api/withdraw',{method:'POST',headers:authHeaders(),body:JSON.stringify({amount, account:acc, bank:document.getElementById('withdrawBank').value})});
+    let res=await fetch(API+'/api/withdraw',{method:'POST',headers:authHeaders(),body:JSON.stringify({amount, account:acc, bank:document.getElementById('withdrawBank').value, account_name:verifiedAccountName})});
     let data=await res.json(); if(!res.ok) throw new Error(data.error);
-    alert('Withdraw request sent! Go enter in 2 mins to 1 hour.');
-    closeModal('withdrawModal'); document.getElementById('withdrawAmount').value=''; document.getElementById('withdrawAccount').value=''; loadMe();
+    alert('Withdraw request sent!\nTo: '+data.account_name+'\nInvoice: '+data.invoice_id+'\nGo enter in 2 mins to 1 hour. Check Me → Transaction History for invoice.');
+    closeModal('withdrawModal'); document.getElementById('withdrawAmount').value=''; document.getElementById('withdrawAccount').value=''; verifiedAccountName=''; loadMe();
   }catch(e){ alert(e.message); }
 }
 function logout(){ localStorage.removeItem('kudiball_token'); localStorage.removeItem('kudiball_user'); window.location.href='login.html'; }
